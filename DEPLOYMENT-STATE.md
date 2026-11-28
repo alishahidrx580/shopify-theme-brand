@@ -148,6 +148,24 @@ Both were found by pushing to an unpublished theme first. Keep doing that.
 
 ## Still outstanding on the live site
 
+### Scroll reveals have never run
+
+`assets/reveal.js` is loaded on every page (`layout/theme.liquid:70`). It observes the
+**81** elements marked `data-reveal` across 30 sections and adds `.in` to each as it
+enters the viewport. Nothing responds to it: `assets/critical.css:231-250` styles
+`.reveal` and `.reveal.in`, and **no element in this theme carries `class="reveal"`**.
+
+So every hand-tuned `data-reveal-delay="{{ forloop.index0 | times: 80 }}"` in the
+sections is inert, and the 1.1s timing in critical.css applies to nothing. The site has
+no reveal-on-scroll motion at all, and never has.
+
+Switching it on is one CSS rule plus a guard in `reveal.js`, but it is a visible change
+to every page and it costs LCP if anything above the fold starts at `opacity: 0` - which
+the hero does, and LCP on this store has been worked on repeatedly. The safe shape, if it
+is ever wanted: hide only under a class `reveal.js` puts on `<html>` *after* marking
+everything already on screen as `.in`, so above-the-fold content is never hidden and a
+page whose JS never runs hides nothing. Owner's call; not turned on.
+
 - **No `og:image`.** The fallback chain needs an image in the SEO panel (Brand logo, or Default social share image). Until one is set, shares on WhatsApp and Facebook carry no preview image.
 - **Homepage has no `<h1>`.** Raised in audit 1, still unfixed.
 - **Collection meta descriptions are empty**, because the fallback reads `collection.description` and the collections have none.
@@ -160,7 +178,11 @@ Two traps, both hit during this work:
 1. **The preview cookie outlives the URL.** A `preview_theme_id` cookie keeps serving an unpublished theme with no preview bar on the page. It surfaced only when a Buy Now redirect carried `?preview_theme_id=` into the checkout URL. Clear it by loading `https://theeditpk.com/?preview_theme_id=` with an empty value, then confirm `document.cookie` holds no `preview_theme`, no `.shopify-preview-bar` exists, and no link on the page carries the parameter.
 2. **MSYS `sed` and `grep` lie about CR on these files.** `grep -c '$'` reported every line of `sections/brand-strip.liquid` as CRLF when the file is pure LF, and `sed -n '95p' | od -c` showed no CR either. Line endings are mixed across the theme: `brand-strip.liquid` and `home-featured-products.liquid` are LF, `polish.css` and `home-promo-grid.liquid` are CRLF. Read bytes with python before editing, and preserve each file's own endings.
 
-With `core.autocrlf=true` and CRLF blobs in HEAD, always stage and commit with `git -c core.autocrlf=false`, and check `git diff --cached --numstat` first: a few dozen lines means the diff is real, several hundred means line-ending churn. A `.gitattributes` holding `* -text` would fix this permanently; the owner has been offered it and has not decided.
+Line endings cut both ways, so there is no blanket rule. **Stage, then check `git diff --cached --numstat` before every commit**: a few dozen lines means the diff is real, several hundred means churn. If it churns, re-stage the other way.
+
+- Files whose HEAD blob is **CRLF** (`assets/polish.css`) need `git -c core.autocrlf=false`; the repo default normalises them to LF and rewrites the file.
+- Files whose HEAD blob is **LF** - which is most of `sections/`, because they were committed through `core.autocrlf=true` - need the **repo default**. Disabling normalisation on those rewrites every line: staging the 35-file motion pass with `-c core.autocrlf=false` turned a 181-line diff into 8,113.
+ A `.gitattributes` holding `* -text` would fix this permanently; the owner has been offered it and has not decided.
 
 ## Other live changes made outside the theme
 
@@ -616,3 +638,46 @@ NUL made the whole snippet read as **binary to grep**, which is why its CSS
 never appeared in searches of this repo. Rewritten without escapes. If another
 file ever stops matching `grep`, check for a NUL before assuming the pattern is
 wrong.
+
+### Site-wide motion pass — deployed 2026-11-28 (`763cb7e`, 35 files)
+
+Extends the drawer work in `29` to the rest of the site. All 35 files were pulled from
+live and diffed against the previous commit right before the push: zero drift.
+
+**Motion tokens moved.** `--e-out`, `--e-in`, `--e-emph`, `--d-press`, `--d-hover` and
+`--d-media` now live in `snippets/css-variables.liquid`, which `layout/theme.liquid`
+renders inline in `<head>` ahead of every stylesheet, so the section stylesheets Shopify
+bundles into `styles.css` can use them with no load-order risk and no `var()` fallbacks.
+`polish.css` keeps a pointer rather than a second copy, so the two cannot drift.
+
+**96 hover declarations retimed**, across 33 files. The section stylesheets transitioned
+`color`, `background-color`, `border-color` and the `background` shorthand over
+`0.3s ease` - 300ms on a near-symmetric curve, for a hover. Now
+`var(--d-hover) var(--e-out)`: 150ms, decelerating. Only those properties were touched:
+no layout, no crossfade, nothing that changes what is on screen.
+
+**`polish.css` section 30**, three pieces:
+
+- `.gold-link`'s underline wipe, 500ms near-symmetric to 260ms decelerating in and 180ms
+  accelerating out.
+- Accordion markers given a 60ms delay so they trail the panel instead of competing with
+  it (`product-faq`, `page-faq`, `home-faq`, `main-product__accordion-icon`). The CHAM
+  page's fourth accordion swaps `+` for `-` via `::after` content, which cannot be
+  transitioned.
+- `scale(.985)` press on buttons under `hover: hover`; section 19 had only covered
+  `hover: none`, so desktop clicks went unacknowledged.
+
+Verified on live with the preview cookie cleared (no cookie, no preview bar, no link
+carrying the parameter), sampled per animation frame in Chrome:
+
+    tokens resolve     --d-hover 150ms, --e-out cubic-bezier(0, 0, 0.2, 1)
+    swept rule         colour lands at ~150ms, decelerating
+    gold underline     scaleX 0 -> .486 -> .889 -> .97 -> 1 over 260ms; retract 180ms
+    accordion marker   t=59 panel .54 icon 0deg | t=126 panel .86 icon 23deg
+                       t=259 panel 1.00 icon 43deg | t=326 icon 45deg
+
+Not checked: a real phone, dark mode, `prefers-reduced-motion`.
+
+Left alone on purpose: the `1.2s ease` image zooms on cards (a deliberate slow pan), the
+hero crossfade (`--hero-fade-ms`, 800ms), and the marquee. And the scroll reveals, which
+do not run at all - see "Still outstanding on the live site" above.
