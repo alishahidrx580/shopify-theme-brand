@@ -7,15 +7,10 @@
    To revert everything: delete the polish.css line in layout/theme.liquid.
    ========================================================================== */
 
-:root{
-  /* Motion tokens. Entering decelerates, exiting accelerates. */
-  --e-out:   cubic-bezier(0, 0, .2, 1);
-  --e-in:    cubic-bezier(.3, 0, 1, 1);
-  --e-emph:  cubic-bezier(.2, 0, 0, 1);
-  --d-press: 90ms;
-  --d-hover: 150ms;
-  --d-media: 400ms;
-}
+/* The motion tokens (--e-out, --e-in, --e-emph, --d-press, --d-hover,
+   --d-media) moved to snippets/css-variables.liquid, which is inlined in
+   <head> before any stylesheet. The section stylesheets Shopify bundles
+   into styles.css use them too, and they cannot depend on this file. */
 
 /* --------------------------------------------------------------------------
    1. Product cards
@@ -1061,5 +1056,100 @@ html .cart-progress__fill {
 
   html .cart-progress__fill {
     transition: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   30. Site-wide motion
+
+   Everything above this point tuned one surface at a time. This section is
+   the three pieces of motion the whole site shares, measured and retimed.
+
+   What was already right: every section marks its content with `data-reveal`
+   and grids pass `data-reveal-delay="{{ forloop.index0 | times: 80 }}"`, so
+   staging and follow-through on scroll have been there from the start. The
+   problem was never the choreography, it was the clock.
+   ========================================================================== */
+
+/* --- Scroll reveals: NOT retimed, because they do not run --- */
+/* reveal.js ships on every page, observes the 81 elements marked `data-reveal`
+   and adds `.in` to each one as it enters the viewport. Nothing responds:
+   critical.css styles `.reveal` and `.reveal.in`, and no element in this theme
+   carries `class="reveal"`. So every hand-tuned
+   `data-reveal-delay="{{ forloop.index0 | times: 80 }}"` in the sections is
+   inert, and the 1.1s timing in critical.css never applies to anything.
+
+   Switching it on is one rule plus a guard in reveal.js, but it is a visible
+   change to every page and it has an LCP cost if anything above the fold
+   starts at opacity 0 - which the hero does. The safe shape, if it is ever
+   wanted: hide only under a class reveal.js adds to <html> after it has marked
+   everything already on screen as `.in`, so above-the-fold content is never
+   hidden and a page whose JS never runs hides nothing. Left for the owner to
+   decide rather than turned on here. */
+
+/* --- The gold underline --- */
+/* .gold-link wipes an underline in from the right on hover. It was 500ms on a
+   near-symmetric curve, which is slow enough that the underline arrives after
+   the eye has already committed to the link. Now it decelerates in over 260ms
+   and retracts in 180ms: the asymmetry is what makes a hover feel answered
+   rather than merely animated. */
+html .gold-link::after {
+  transition: transform 180ms var(--e-in);
+}
+
+html .gold-link:hover::after,
+html .gold-link:focus-visible::after {
+  transition: transform 260ms var(--e-out);
+}
+
+/* --- Accordion chevrons: secondary action --- */
+/* Section 18 eases an accordion's contents in over 220ms. The three FAQ
+   sections rotated their chevron over the same 300-350ms, starting at the
+   same instant, so the two movements competed for the eye. A 60ms delay makes
+   the chevron a consequence of the panel opening instead of a second headline:
+   the panel moves, then the marker follows it.
+
+   The CHAM product page has a fourth accordion, .cham-faq, whose marker is a
+   "+" swapped for a "-" through the ::after content property. Content cannot
+   be transitioned, so there is nothing to retime there. */
+html .product-faq__icon,
+html .page-faq__icon,
+html .home-faq__icon,
+html .main-product__accordion-icon {
+  transition: transform 280ms var(--e-emph) 60ms;
+}
+
+/* --- Press feedback on pointer devices --- */
+/* Section 19 gave every button a press, but only under `hover: none`, so a
+   desktop click landed on a button that did not acknowledge it. Smaller here
+   than on a phone: a mouse is precise, so it needs confirmation, not a nudge. */
+@media (hover: hover) {
+  html button:active,
+  html .btn:active,
+  html a.button:active {
+    transform: scale(0.985);
+  }
+}
+
+/* --- Reduced motion --- */
+/* The reveals keep their fade: opacity alone is not motion under WCAG, and
+   taking it away would leave the content hidden. Everything that travels or
+   rotates stops. critical.css already neutralises .reveal, but at (0,1,0)
+   against this section's (0,1,1), so it has to be restated here. */
+@media (prefers-reduced-motion: reduce) {
+  html .product-faq__icon,
+  html .page-faq__icon,
+  html .home-faq__icon,
+  html .main-product__accordion-icon,
+  html .gold-link::after,
+  html .gold-link:hover::after,
+  html .gold-link:focus-visible::after {
+    transition: none;
+  }
+
+  html button:active,
+  html .btn:active,
+  html a.button:active {
+    transform: none;
   }
 }

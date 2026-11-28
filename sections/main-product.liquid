@@ -328,7 +328,7 @@ assign price_formatted = current_variant.price | money
 </div>
 <style>
   .cham-packs{container-type:inline-size;display:grid;gap:8px;margin:14px 0 6px}
-  .cham-pack{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:var(--radius,2px);font-size:14px;line-height:1.3;transition:border-color .15s,background-color .15s}
+  .cham-pack{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid rgba(128,128,128,.35);border-radius:var(--radius,2px);font-size:14px;line-height:1.3;transition:border-color var(--d-hover) var(--e-out),background-color var(--d-hover) var(--e-out)}
   .cham-pack::before{content:"";flex:0 0 auto;width:16px;height:16px;border:1.5px solid currentColor;border-radius:50%;opacity:.55;box-sizing:border-box}
   .cham-pack.is-active{border-color:currentColor;background:color-mix(in srgb,currentColor 6%,transparent);box-shadow:0 0 0 1px currentColor inset}
   .cham-pack.is-active::before{opacity:1;background:radial-gradient(circle,currentColor 0 4px,transparent 4.5px)}
@@ -768,7 +768,7 @@ assign price_formatted = current_variant.price | money
     color: color-mix(in oklab, var(--foreground) 60%, transparent);
   }
 
-  .main-product__breadcrumb-link { color: inherit; transition: color 0.3s ease; }
+  .main-product__breadcrumb-link { color: inherit; transition: color var(--d-hover) var(--e-out); }
   .main-product__breadcrumb-link:hover { color: var(--primary); }
   .main-product__breadcrumb-sep { color: color-mix(in oklab, var(--foreground) 35%, transparent); }
   .main-product__breadcrumb-current { color: color-mix(in oklab, var(--foreground) 85%, transparent); }
@@ -971,7 +971,7 @@ assign price_formatted = current_variant.price | money
     text-decoration: none;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color var(--d-hover) var(--e-out), color var(--d-hover) var(--e-out);
   }
   .main-product__volume--link:hover,
   .main-product__volume--link:focus-visible {
@@ -1034,7 +1034,7 @@ assign price_formatted = current_variant.price | money
     font-weight: 700;
     border: 0;
     cursor: pointer;
-    transition: background-color 0.3s ease;
+    transition: background-color var(--d-hover) var(--e-out);
   }
   .main-product__atc:hover:not([disabled]) { background-color: var(--cta-bg-hover); }
   .main-product__atc:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
@@ -1059,7 +1059,7 @@ assign price_formatted = current_variant.price | money
     font-weight: 500;
     border: 1px solid var(--primary);
     cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color var(--d-hover) var(--e-out), color var(--d-hover) var(--e-out);
   }
   .main-product__buy-now:hover:not([disabled]) { background-color: var(--primary); color: var(--primary-foreground); }
   .main-product__buy-now:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
@@ -1115,7 +1115,7 @@ assign price_formatted = current_variant.price | money
     gap: 1rem;
     font-size: 0.95rem;
     color: var(--foreground);
-    transition: color 0.3s ease;
+    transition: color var(--d-hover) var(--e-out);
   }
   .main-product__accordion-summary::-webkit-details-marker { display: none; }
   .main-product__accordion-summary:hover { color: var(--primary); }

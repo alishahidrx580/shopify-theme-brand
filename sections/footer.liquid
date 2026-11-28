@@ -220,7 +220,7 @@
     border: 1px solid var(--border);
     border-radius: 50%;
     color: var(--foreground);
-    transition: color 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+    transition: color var(--d-hover) var(--e-out), border-color var(--d-hover) var(--e-out), background-color var(--d-hover) var(--e-out);
   }
 
   .footer__social-link:hover,
@@ -257,7 +257,7 @@
   .footer__link {
     font-size: 0.875rem;
     color: color-mix(in oklab, var(--foreground) 80%, transparent);
-    transition: color 0.3s ease;
+    transition: color var(--d-hover) var(--e-out);
   }
 
   .footer__link:hover,
@@ -294,7 +294,7 @@
 
   .footer__policy-link {
     color: inherit;
-    transition: color 0.3s ease;
+    transition: color var(--d-hover) var(--e-out);
   }
 
   .footer__policy-link:hover,

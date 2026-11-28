@@ -199,7 +199,7 @@ p:empty {
   font-weight: 500;
   letter-spacing: 0.04em;
   border-radius: var(--radius);
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  transition: background-color var(--d-hover) var(--e-out), color var(--d-hover) var(--e-out), border-color var(--d-hover) var(--e-out), transform 0.3s ease;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
@@ -439,7 +439,7 @@ p:empty {
   text-decoration: underline;
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
-  transition: color 0.3s ease;
+  transition: color var(--d-hover) var(--e-out);
 }
 
 .shopify-policy__body a:hover,

@@ -213,7 +213,7 @@
     letter-spacing: 0.22em;
     border: 1px solid var(--border);
     color: color-mix(in oklab, var(--foreground) 80%, transparent);
-    transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+    transition: border-color var(--d-hover) var(--e-out), color var(--d-hover) var(--e-out), background-color var(--d-hover) var(--e-out);
   }
 
   .main-blog__tag:hover,
@@ -281,7 +281,7 @@
 
   .main-blog__featured-title a {
     color: inherit;
-    transition: color 0.3s ease;
+    transition: color var(--d-hover) var(--e-out);
   }
 
   .main-blog__featured-title a:hover,
@@ -373,7 +373,7 @@
 
   .main-blog__card-title a {
     color: inherit;
-    transition: color 0.3s ease;
+    transition: color var(--d-hover) var(--e-out);
   }
 
   .main-blog__card-title a:hover,
@@ -417,7 +417,7 @@
     text-transform: uppercase;
     color: color-mix(in oklab, var(--foreground) 70%, transparent);
     border: 1px solid var(--border);
-    transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+    transition: border-color var(--d-hover) var(--e-out), color var(--d-hover) var(--e-out), background-color var(--d-hover) var(--e-out);
   }
 
   .main-blog__pagination a:hover {
