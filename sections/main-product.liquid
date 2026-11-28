@@ -11,6 +11,17 @@
   assign claims_list      = product.metafields.custom.claims.value
   assign volume           = product.metafields.custom.volume
 
+  # How many units are in one box, read off the volume metafield ("5 Pieces").
+  # Only set for products whose volume counts pieces, so the Brightening Cream
+  # ("50ml") and anything else keeps the plain Buy 1 / 2 / 3 wording.
+  assign pack_each = 0
+  assign volume_down = volume | downcase
+  if volume_down contains 'piece' or volume_down contains 'pcs'
+    assign pack_each = volume | split: ' ' | first | times: 1
+  endif
+  # Shoppers read "Pieces" as "one item", so the whole page says masks instead.
+  assign volume_label = volume | replace: 'Pieces', 'Masks' | replace: 'Piece', 'Mask' | replace: 'pieces', 'masks' | replace: 'Pcs', 'Masks' | replace: 'pcs', 'masks'
+
   # Ingredients meta — sourced from custom.key_ingredients (list of single-line text).
   # Works whether the value returns as a list OR a single "/", "·" or "," string.
   assign ingredient_raw = product.metafields.custom.key_ingredients.value
@@ -192,6 +203,15 @@ assign price_formatted = current_variant.price | money
           </nav>
 
           <h1 class="main-product__title font-display">{{ product.title }}</h1>
+          {%- comment -%}
+            Buyers kept asking whether the price is for one sheet or the whole
+            box. This sits directly under the title, above the pack selector,
+            because the subtitle that used to carry the count renders far below
+            the fold on the CHAM landing layout.
+          {%- endcomment -%}
+          {%- if pack_each > 1 -%}
+            <p class="main-product__packnote">1 BOX = {{ pack_each }} MASKS</p>
+          {%- endif -%}
 
           {%- comment -%}
             CHAM landing layout: the subtitle, ingredient line and description
@@ -256,12 +276,12 @@ assign price_formatted = current_variant.price | money
           {%- if volume != blank or other_sizes != blank -%}
             <span class="main-product__sizes">
               {%- if volume != blank -%}
-                <span class="main-product__volume main-product__volume--current">{{ volume }}</span>
+                <span class="main-product__volume main-product__volume--current">{{ volume_label }}</span>
               {%- endif -%}
               {%- if other_sizes != blank -%}
                 {%- for sibling in other_sizes -%}
                   {%- if sibling != blank and sibling.handle != product.handle -%}
-                    <a href="{{ sibling.url }}" class="main-product__volume main-product__volume--link">{{ sibling.metafields.custom.volume }}</a>
+                    <a href="{{ sibling.url }}" class="main-product__volume main-product__volume--link">{{ sibling.metafields.custom.volume | replace: 'Pieces', 'Masks' | replace: 'Piece', 'Mask' | replace: 'Pcs', 'Masks' }}</a>
                   {%- endif -%}
                 {%- endfor -%}
               {%- endif -%}
@@ -280,16 +300,16 @@ assign price_formatted = current_variant.price | money
 {%- assign pk_4 = current_variant.price | times: 3 -%}
 <div class="cham-packs" role="radiogroup" aria-label="Choose your pack" data-cham-packs>
   <button type="button" class="cham-pack is-active" role="radio" aria-checked="true" data-qty="1">
-    <span class="cham-pack__text"><span class="cham-pack__name">Buy 1</span></span>
+    <span class="cham-pack__text"><span class="cham-pack__name">{% if pack_each > 1 %}{{ pack_each }} masks <span class="cham-pack__boxes">(1 box)</span>{% else %}Buy 1{% endif %}</span></span>
     <span class="cham-pack__price"><strong>{{ pk_1 | money }}</strong></span>
   </button>
   <button type="button" class="cham-pack" role="radio" aria-checked="false" data-qty="2">
-    <span class="cham-pack__text"><span class="cham-pack__name">Buy 2</span><span class="cham-pack__tag">Get extra 5% off</span></span>
+    <span class="cham-pack__text"><span class="cham-pack__name">{% if pack_each > 1 %}{{ pack_each | times: 2 }} masks <span class="cham-pack__boxes">(2 boxes)</span>{% else %}Buy 2{% endif %}</span><span class="cham-pack__tag">Get extra 5% off</span></span>
     <span class="cham-pack__price"><s>{{ pk_2full | money }}</s><strong>{{ pk_2 | money }}</strong></span>
   </button>
   {%- if product.handle == 'the-brightening-cream' -%}
   <button type="button" class="cham-pack" role="radio" aria-checked="false" data-qty="4">
-    <span class="cham-pack__text"><span class="cham-pack__name">Buy 3 + 1 Free</span><span class="cham-pack__tag">Best value</span></span>
+    <span class="cham-pack__text"><span class="cham-pack__name">{% if pack_each > 1 %}{{ pack_each | times: 4 }} masks <span class="cham-pack__boxes">(4 boxes)</span>{% else %}Buy 3 + 1 Free{% endif %}</span><span class="cham-pack__tag">Best value</span></span>
     <span class="cham-pack__price"><s>{{ pk_4full | money }}</s><strong>{{ pk_4 | money }}</strong></span>
   </button>
   {%- endif -%}
@@ -300,7 +320,7 @@ assign price_formatted = current_variant.price | money
   {%- assign pk_3full = current_variant.price | times: 3 | plus: bonus_v.price -%}
   {%- assign pk_3 = current_variant.price | times: 3 -%}
   <button type="button" class="cham-pack" role="radio" aria-checked="false" data-qty="3" data-bonus="{{ bonus_v.id }}">
-    <span class="cham-pack__text"><span class="cham-pack__name">Buy 3</span><span class="cham-pack__tag"><span class="cham-pack__full">Get extra 11% off + free CHAM Brightening Cream</span><span class="cham-pack__short">Extra 11% off + free cream</span></span></span>
+    <span class="cham-pack__text"><span class="cham-pack__name">{% if pack_each > 1 %}{{ pack_each | times: 3 }} masks <span class="cham-pack__boxes">(3 boxes)</span>{% else %}Buy 3{% endif %}</span><span class="cham-pack__tag"><span class="cham-pack__full">Get extra 11% off + free CHAM Brightening Cream</span><span class="cham-pack__short">Extra 11% off + free cream</span></span></span>
     <span class="cham-pack__price"><s>{{ pk_3full | money }}</s><strong>{{ pk_3 | money }}</strong></span>
   </button>
   {%- endif -%}
@@ -315,6 +335,7 @@ assign price_formatted = current_variant.price | money
   .cham-pack:focus-visible{outline:2px solid currentColor;outline-offset:2px}
   .cham-pack__text{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
   .cham-pack__name{font-weight:600}
+  .cham-pack__boxes{font-weight:400;opacity:.65;font-size:12.5px}
   .cham-pack__tag{font-size:11px;line-height:1.35;padding:5px 10px;border-radius:14px;background:color-mix(in srgb,currentColor 12%,transparent)}
   .cham-pack__price{flex:0 0 auto;display:flex;align-items:baseline;gap:6px;white-space:nowrap}
   .cham-pack__price s{font-size:12px;opacity:.7}
@@ -767,6 +788,23 @@ assign price_formatted = current_variant.price | money
     font-size: 1rem;
     font-style: italic;
     color: color-mix(in oklab, var(--foreground) 70%, transparent);
+  }
+
+  /* Deliberately loud: this is the line that stops the "is it one sheet?"
+     question, so it reads as a badge rather than body copy. */
+  .main-product__packnote {
+    display: inline-block;
+    margin: 0.6rem 0 0;
+    padding: 6px 12px;
+    background: var(--brand-cream, #fcf1d0);
+    color: var(--brand-navy, #061832);
+    border: 1.5px solid var(--brand-navy, #061832);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    white-space: nowrap;
   }
 
   .main-product__ingredients-meta {
