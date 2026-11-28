@@ -857,3 +857,42 @@ html .header__cart-count.is-bumped {
 @media (prefers-reduced-motion: reduce) {
   html .header__cart-count.is-bumped { animation: none; }
 }
+
+
+/* --------------------------------------------------------------------------
+   28. Add to cart: the green tick
+   The spinner says "working", this says "done". It replaces the label in the
+   same way the spinner does, so the button never changes width, and it clears
+   itself after 1.2s so the button stays reusable.
+   -------------------------------------------------------------------------- */
+html .main-product__atc[data-success] {
+  position: relative;
+  pointer-events: none;
+}
+html .main-product__atc[data-success] span { visibility: hidden; }
+html .main-product__atc[data-success]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 17px;
+  margin: -11px 0 0 -4px;
+  border: solid var(--edit-ok, #1a7f4b);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg) scale(0);
+  animation: edit-atc-tick 420ms var(--e-emph, cubic-bezier(.2, 0, 0, 1)) forwards;
+}
+@keyframes edit-atc-tick {
+  0%   { transform: rotate(45deg) scale(0);    opacity: 0; }
+  60%  { transform: rotate(45deg) scale(1.15); opacity: 1; }
+  100% { transform: rotate(45deg) scale(1);    opacity: 1; }
+}
+/* The tick still appears under reduced motion; it just does not spring in. */
+@media (prefers-reduced-motion: reduce) {
+  html .main-product__atc[data-success]::after {
+    animation: none;
+    transform: rotate(45deg) scale(1);
+    opacity: 1;
+  }
+}

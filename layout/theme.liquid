@@ -554,6 +554,16 @@ var countText = drawer.querySelector('[data-cart-count-text]');
             return rerender(d.sections && d.sections[SEC]).then(function () {
               btn.removeAttribute('data-loading');
               document.documentElement.removeAttribute('data-cart-adding');
+              // Green tick on the button that was pressed. This is the handler
+              // that actually runs on this store - the one in main-product.liquid
+              // is the fallback for when the drawer script is absent - so the
+              // confirmation has to be set here too. Note the drawer is opened
+              // before the request above, so on a normal add this tick sits
+              // behind it; it is visible when the drawer is dismissed quickly or
+              // fails to open.
+              btn.setAttribute('data-success', 'true');
+              if (btn._tick) clearTimeout(btn._tick);
+              btn._tick = setTimeout(function () { btn.removeAttribute('data-success'); }, 1200);
             });
           })
           .catch(function (e) {
