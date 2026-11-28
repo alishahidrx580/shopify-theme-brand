@@ -81,6 +81,18 @@
     --page-padding-inline-lg: 2.5rem;
     --header-height: 4rem;
 
+    /* Motion. Entering decelerates, exiting accelerates; a press is
+       shorter than a hover, which is shorter than a picture arriving.
+       Defined here rather than in polish.css so the section stylesheets
+       Shopify bundles into styles.css can use them - this snippet is
+       inlined in <head> ahead of every stylesheet. */
+    --e-out: cubic-bezier(0, 0, 0.2, 1);
+    --e-in: cubic-bezier(0.3, 0, 1, 1);
+    --e-emph: cubic-bezier(0.2, 0, 0, 1);
+    --d-press: 90ms;
+    --d-hover: 150ms;
+    --d-media: 400ms;
+
     /* Aliases used by the Skeleton baseline section grid utilities */
     --color-background: var(--background);
     --color-foreground: var(--foreground);

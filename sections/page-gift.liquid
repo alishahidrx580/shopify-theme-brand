@@ -270,7 +270,7 @@
     flex-direction: column;
     border: 1px solid var(--border);
     background-color: var(--background);
-    transition: border-color 0.3s ease;
+    transition: border-color var(--d-hover) var(--e-out);
   }
 
   .page-gift__product[data-selected="true"] {
@@ -330,7 +330,7 @@
     text-transform: uppercase;
     letter-spacing: 0.22em;
     color: color-mix(in oklab, var(--foreground) 85%, transparent);
-    transition: color 0.3s ease;
+    transition: color var(--d-hover) var(--e-out);
     padding: 0.25rem 0;
   }
 
@@ -350,7 +350,7 @@
     height: 2.25rem;
     font-size: 1rem;
     color: var(--foreground);
-    transition: color 0.3s ease;
+    transition: color var(--d-hover) var(--e-out);
   }
 
   .page-gift__qty-btn:hover,
@@ -400,7 +400,7 @@
     line-height: 1.55;
     resize: none;
     outline: none;
-    transition: border-color 0.3s ease;
+    transition: border-color var(--d-hover) var(--e-out);
     color: var(--foreground);
     font-family: inherit;
   }
@@ -514,7 +514,7 @@
     letter-spacing: 0.22em;
     font-size: 0.75rem;
     font-weight: 500;
-    transition: background-color 0.3s ease;
+    transition: background-color var(--d-hover) var(--e-out);
   }
 
   .page-gift__cta:hover:not(:disabled),

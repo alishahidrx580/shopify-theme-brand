@@ -326,7 +326,7 @@
     color: color-mix(in oklab, var(--foreground) 80%, transparent);
     background-color: transparent;
     cursor: pointer;
-    transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+    transition: border-color var(--d-hover) var(--e-out), color var(--d-hover) var(--e-out), background-color var(--d-hover) var(--e-out);
   }
 
   .main-collection__filter:hover,
@@ -419,7 +419,7 @@
     text-transform: uppercase;
     letter-spacing: 0.15em;
     color: color-mix(in oklab, var(--foreground) 80%, transparent);
-    transition: color 0.3s ease;
+    transition: color var(--d-hover) var(--e-out);
   }
 
   .main-collection__search-submit:hover,
@@ -436,7 +436,7 @@
     letter-spacing: 0.15em;
     padding: 0.6875rem 1rem;
     cursor: pointer;
-    transition: border-color 0.3s ease, color 0.3s ease;
+    transition: border-color var(--d-hover) var(--e-out), color var(--d-hover) var(--e-out);
   }
 
   .main-collection__sort-select:hover,

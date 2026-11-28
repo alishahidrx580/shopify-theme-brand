@@ -233,7 +233,7 @@
     background-color: transparent;
     border: 1px solid var(--border);
     border-radius: 0;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    transition: border-color var(--d-hover) var(--e-out), box-shadow 0.25s ease;
     -webkit-appearance: none;
     appearance: none;
   }
@@ -265,7 +265,7 @@
     border: 1px solid var(--foreground);
     border-radius: 0;
     cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color var(--d-hover) var(--e-out), color var(--d-hover) var(--e-out);
   }
 
   .contact__submit:hover {

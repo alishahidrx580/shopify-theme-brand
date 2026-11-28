@@ -253,7 +253,7 @@
   .product-card__title {
       font-size: clamp(1rem, 0.8vw + 0.72rem, 1.5rem); line-height: 1.15; overflow-wrap: break-word; min-width: 0;
     color: var(--foreground);
-    transition: color 0.3s ease;
+    transition: color var(--d-hover) var(--e-out);
   }
 
   .product-card:hover .product-card__title,
@@ -303,7 +303,7 @@
     cursor: pointer;
     opacity: 0;
     transform: translateY(-0.25rem);
-    transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    transition: opacity 0.3s ease, transform 0.3s ease, background-color var(--d-hover) var(--e-out), border-color var(--d-hover) var(--e-out), color var(--d-hover) var(--e-out);
   }
 
   .product-card:hover .product-card__quick-add,
