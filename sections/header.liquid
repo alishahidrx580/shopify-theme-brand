@@ -88,6 +88,46 @@
         </svg>
         <span class="visually-hidden">{{ 'general.accessibility.open_cart' | t }}</span>
         <span class="header__cart-count" data-cart-count>{{ cart.item_count }}</span>
+{%- comment -%}
+  The count is written from two places that do not share code:
+  setCount() in layout/theme.liquid, and the forEach in assets/cart-drawer.js
+  (~line 355) which runs whenever the drawer is active and so is the one that
+  actually fires in normal use. Watching the attribute catches both, and any
+  third writer added later, instead of duplicating the rule in each.
+{%- endcomment -%}
+<script>
+  (function () {
+    if (window.__bagBumpInit) return;
+    window.__bagBumpInit = true;
+    function wire() {
+      var el = document.querySelector('.header__cart-count');
+      if (!el || el.dataset.bumpWired) return;
+      el.dataset.bumpWired = '1';
+      new MutationObserver(function (muts) {
+        for (var i = 0; i < muts.length; i++) {
+          var prev = parseInt(muts[i].oldValue, 10);
+          var next = parseInt(el.getAttribute('data-cart-count'), 10);
+          // Only a genuine increase. A re-render rewrites the same number and a
+          // removal writes a smaller one; neither should pop.
+          if (isNaN(prev) || isNaN(next) || next <= prev) continue;
+          el.classList.remove('is-bumped');
+          void el.offsetWidth; // forced reflow so two adds in a row restart it
+          el.classList.add('is-bumped');
+          return;
+        }
+      }).observe(el, {
+        attributes: true,
+        attributeFilter: ['data-cart-count'],
+        attributeOldValue: true
+      });
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', wire);
+    } else {
+      wire();
+    }
+  })();
+</script>
       </button>
     </div>
   </div>

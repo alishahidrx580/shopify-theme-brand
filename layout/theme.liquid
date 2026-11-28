@@ -270,22 +270,9 @@
 
     function setCount(n) {
       if (n === null || n === undefined || n === '') return;
-      var next = parseInt(n, 10);
       document.querySelectorAll('[data-cart-count]').forEach(function (el) {
-        var prev = parseInt(el.getAttribute('data-cart-count'), 10);
         el.textContent = n;
         el.setAttribute('data-cart-count', n);
-        // Bump only when the count actually goes up. This runs after every cart
-        // change including the drawer's section re-render, which rewrites the
-        // same number, and after a removal, which writes a smaller one; neither
-        // should pop. The offsetWidth read is a deliberate forced reflow so the
-        // animation restarts when two items are added in a row - it happens once
-        // per add, not per frame.
-        if (!isNaN(prev) && !isNaN(next) && next > prev) {
-          el.classList.remove('is-bumped');
-          void el.offsetWidth;
-          el.classList.add('is-bumped');
-        }
       });
     }
 
