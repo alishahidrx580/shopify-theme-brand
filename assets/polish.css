@@ -779,3 +779,59 @@ html[data-cart-adding] .cart-drawer__panel::before {
     opacity: 0.5;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   26. Add to cart / Buy now: the waiting state
+   main-product.liquid sets data-loading on the button before it fetches
+   /cart/add.js, but nothing ever styled it, so on a slow connection the
+   button sat dead between the 90ms press and the drawer opening. That gap is
+   what makes people tap twice. The label is hidden rather than replaced so
+   the button keeps its exact width and nothing reflows.
+   -------------------------------------------------------------------------- */
+html .main-product__atc[data-loading],
+html .main-product__buy-now[data-loading] {
+  position: relative;
+  pointer-events: none;
+  transform: scale(.985);
+}
+html .main-product__atc[data-loading] span,
+html .main-product__buy-now[data-loading] span {
+  visibility: hidden;
+}
+/* critical.css already appends a small 14px spinner after the label; hide it
+   so there are not two spinners once this centred one is showing. */
+html .main-product__atc[data-loading="true"]::after,
+html .main-product__buy-now[data-loading="true"]::after {
+  margin-left: -9px;
+  display: block;
+}
+html .main-product__atc[data-loading]::after,
+html .main-product__buy-now[data-loading]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: edit-atc-spin 620ms linear infinite;
+}
+@keyframes edit-atc-spin { to { transform: rotate(360deg); } }
+
+/* No spinner under reduced motion. The label stays put and the button simply
+   dims, which still says "working" without any movement. */
+@media (prefers-reduced-motion: reduce) {
+  html .main-product__atc[data-loading],
+  html .main-product__buy-now[data-loading] {
+    transform: none;
+    opacity: .6;
+  }
+  html .main-product__atc[data-loading] span,
+  html .main-product__buy-now[data-loading] span { visibility: visible; }
+  html .main-product__atc[data-loading]::after,
+  html .main-product__buy-now[data-loading]::after { content: none; }
+}
