@@ -1121,7 +1121,13 @@ Hi! I would like to order:
   }
 
   .cart-drawer__item-details--bundle li::before {
-    content: "2 a0";
+    /* Was `content: "\2022\00a0"`. Something read those CSS escapes as C
+       escapes and wrote the bytes U+0082, "2", NUL, "a0" into the file, so
+       every bundle component line rendered a control character and a stray
+       "2" in front of it - and the NUL made the whole snippet read as binary
+       to grep. Written without escapes so it cannot recur. */
+    content: "•";
+    margin-right: 0.35em;
   }
 
   .cart-drawer__item-saved {

@@ -896,3 +896,170 @@ html .main-product__atc[data-success]::after {
     opacity: 1;
   }
 }
+
+/* --------------------------------------------------------------------------
+   29. Cart drawer motion
+
+   The drawer's own {% stylesheet %} block in snippets/cart-drawer.liquid
+   animates everything with `0.5s ease` / `0.3s ease`. `ease` is close to
+   symmetric, so the panel accelerates and decelerates by the same amount and
+   reads as heavy, and 500ms is a long wait on the mid-range Android that is
+   most of this store's traffic.
+
+   Overridden here rather than in the snippet because Shopify emits
+   {% stylesheet %} blocks in a bundle whose order against polish.css is not
+   guaranteed. Every selector is prefixed with `html` so it wins on
+   specificity (0,1,1 against the snippet's 0,1,0) whichever way they land.
+
+   Four of the animation principles, in the order they fire:
+     Staging        - the overlay darkens in 140ms, well before the panel
+                      lands, so the page behind is pushed back first and the
+                      eye is already at the right-hand edge on arrival.
+     Slow in / out  - the panel decelerates into place on --e-emph over 300ms
+                      and leaves on --e-in over 220ms. Arriving slower than
+                      leaving is what makes it feel placed, not thrown.
+     Follow through - the contents are not welded to the panel. They trail it
+                      by 80-150ms and travel 16px further, so the frame
+                      settles first and the content catches up.
+     Snappy timing  - hovers drop 300ms -> 150ms, presses land in 90ms.
+
+   Deliberately NOT a per-item entry animation: paint() in layout/theme.liquid
+   ends with rerender(), which replaces the whole panel's innerHTML on every
+   +/- click, so a per-item animation would restage the entire list on every
+   tap. State-attribute transitions cannot misfire that way - a node inserted
+   while the drawer is already open is created in its final state, and
+   transitions never run on an element's initial style.
+   ========================================================================== */
+
+/* --- Panel and overlay --- */
+/* Closing. The container fades a little ahead of the slide so the panel is
+   never left sitting half off-screen against an already-cleared overlay. */
+html .cart-drawer {
+  transition: opacity 200ms var(--e-in);
+}
+
+html .cart-drawer__panel {
+  transition: transform 220ms var(--e-in);
+}
+
+/* Opening. */
+html .cart-drawer[aria-hidden="false"] {
+  transition: opacity 140ms linear;
+}
+
+html .cart-drawer[aria-hidden="false"] .cart-drawer__panel {
+  transition: transform 300ms var(--e-emph);
+}
+
+/* --- Follow through --- */
+/* The header is left out on purpose: it is the frame, so it arrives with the
+   panel and gives the trailing content something to arrive against. */
+html .cart-drawer .cart-progress,
+html .cart-drawer .cart-drawer__body,
+html .cart-drawer .cart-drawer__footer,
+html .cart-drawer .cart-drawer__empty {
+  opacity: 0;
+  transform: translateX(16px);
+  transition: opacity 140ms var(--e-in), transform 140ms var(--e-in);
+}
+
+html .cart-drawer[aria-hidden="false"] .cart-progress,
+html .cart-drawer[aria-hidden="false"] .cart-drawer__body,
+html .cart-drawer[aria-hidden="false"] .cart-drawer__footer,
+html .cart-drawer[aria-hidden="false"] .cart-drawer__empty {
+  opacity: 1;
+  transform: none;
+  transition: opacity 240ms var(--e-out) 110ms,
+              transform 320ms var(--e-emph) 110ms;
+}
+
+html .cart-drawer[aria-hidden="false"] .cart-progress {
+  transition-delay: 80ms;
+}
+
+html .cart-drawer[aria-hidden="false"] .cart-drawer__footer {
+  transition-delay: 150ms;
+}
+
+/* The body is the scroll container. Without this, the 16px lag above gives it
+   something to scroll to sideways. overflow-y is already auto, so naming
+   overflow-x explicitly does not change which axis scrolls. */
+html .cart-drawer .cart-drawer__body {
+  overflow-x: hidden;
+}
+
+/* Section 25 dims the footer while an add is in flight. The open-state rule
+   above is (0,3,1) and would outrank the (0,2,1) dim, so it is restated here
+   at (0,4,1) to keep the busy state. */
+html[data-cart-adding] .cart-drawer[aria-hidden="false"] .cart-drawer__items,
+html[data-cart-adding] .cart-drawer[aria-hidden="false"] .cart-drawer__footer {
+  opacity: 0.45;
+  transition: opacity 180ms var(--e-out);
+}
+
+/* --- Snappy timing and press feedback --- */
+/* The stepper and checkout button are the two things actually tapped in here.
+   300ms on a colour change is slow enough to feel like lag on the tap. */
+html .cart-drawer__qty-btn {
+  transition: color var(--d-hover) var(--e-out),
+              transform var(--d-press) var(--e-out);
+}
+
+html .cart-drawer__qty-btn:active {
+  transform: scale(0.88);
+}
+
+html .cart-drawer__checkout {
+  transition: background-color var(--d-hover) var(--e-out),
+              transform var(--d-press) var(--e-out);
+}
+
+html .cart-drawer__checkout:active {
+  transform: scale(0.985);
+}
+
+/* Secondary action: the offer bar is a consequence of the quantity change, so
+   it starts after the number has moved rather than with it, and decelerates
+   into its new width. */
+html .cart-progress__fill {
+  transition: transform 460ms var(--e-emph) 60ms;
+}
+
+/* Reduced motion: the drawer still opens and closes, it just cuts rather than
+   travels. Opacity is kept so nothing appears out of nowhere. */
+@media (prefers-reduced-motion: reduce) {
+  html .cart-drawer,
+  html .cart-drawer[aria-hidden="false"] {
+    transition: opacity 120ms linear;
+  }
+
+  html .cart-drawer__panel,
+  html .cart-drawer[aria-hidden="false"] .cart-drawer__panel {
+    transition: none;
+  }
+
+  html .cart-drawer .cart-progress,
+  html .cart-drawer .cart-drawer__body,
+  html .cart-drawer .cart-drawer__footer,
+  html .cart-drawer .cart-drawer__empty {
+    transform: none;
+    transition: opacity 120ms linear;
+  }
+
+  html .cart-drawer[aria-hidden="false"] .cart-progress,
+  html .cart-drawer[aria-hidden="false"] .cart-drawer__body,
+  html .cart-drawer[aria-hidden="false"] .cart-drawer__footer,
+  html .cart-drawer[aria-hidden="false"] .cart-drawer__empty {
+    transform: none;
+    transition: opacity 120ms linear;
+  }
+
+  html .cart-drawer__qty-btn:active,
+  html .cart-drawer__checkout:active {
+    transform: none;
+  }
+
+  html .cart-progress__fill {
+    transition: none;
+  }
+}
