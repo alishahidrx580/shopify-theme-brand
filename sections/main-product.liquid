@@ -480,7 +480,9 @@ assign price_formatted = current_variant.price | money
             data-buy-now
             {% if current_variant.available == false %}disabled{% endif %}
           >
-            Buy now
+            {%- comment -%} Wrapped so the loading state can hide the label without
+            making currentColor transparent for the spinner. {%- endcomment -%}
+            <span>Buy now</span>
           </button>
         </form>
 
