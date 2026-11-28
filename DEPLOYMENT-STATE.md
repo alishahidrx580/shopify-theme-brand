@@ -148,28 +148,45 @@ Both were found by pushing to an unpublished theme first. Keep doing that.
 
 ## Still outstanding on the live site
 
-### Scroll reveals have never run
+### Scroll reveals - fixed 2026-11-28 (`255da0d`)
 
-`assets/reveal.js` is loaded on every page (`layout/theme.liquid:70`). It observes the
-**81** elements marked `data-reveal` across 30 sections and adds `.in` to each as it
-enters the viewport. Nothing responds to it: `assets/critical.css:231-250` styles
-`.reveal` and `.reveal.in`, and **no element in this theme carries `class="reveal"`**.
+They had never run. `reveal.js` always observed the elements marked `data-reveal` (75 on
+the homepage, across 30 sections) and added `.in` to each, but `critical.css` styled
+`.reveal` and `.reveal.in` and **no element in this theme carries that class**. Every
+`data-reveal-delay` was inert and the site had no scroll motion at all - which is also
+why the hover retiming in `763cb7e` is invisible on a phone, since a phone never fires a
+hover.
 
-So every hand-tuned `data-reveal-delay="{{ forloop.index0 | times: 80 }}"` in the
-sections is inert, and the 1.1s timing in critical.css applies to nothing. The site has
-no reveal-on-scroll motion at all, and never has.
+`critical.css` now targets `[data-reveal]`, 16px over 560ms with a 440ms fade, both
+decelerating. The stagger is the markup's own `data-reveal-delay`. Three safeguards:
 
-Switching it on is one CSS rule plus a guard in `reveal.js`, but it is a visible change
-to every page and it costs LCP if anything above the fold starts at `opacity: 0` - which
-the hero does, and LCP on this store has been worked on repeatedly. The safe shape, if it
-is ever wanted: hide only under a class `reveal.js` puts on `<html>` *after* marking
-everything already on screen as `.in`, so above-the-fold content is never hidden and a
-page whose JS never runs hides nothing. Owner's call; not turned on.
+- The hidden state is gated on `html.reveal-ready`, which `reveal.js` adds only after
+  marking everything already on screen as `.in`, in the same synchronous block so no
+  frame can be painted between. Nothing above the fold is ever hidden, so LCP is
+  untouched - and if the script does not run, nothing is hidden. It cannot leave content
+  invisible.
+- The transition is on the `.in` rule, not the base, so the initial hide is instant.
+  On the base, below-fold content would visibly fade out before fading back in.
+- It travels with `translate`, not `transform`, so a section's own `transform` on one of
+  these elements is not clobbered. None of the 75 has one, or a non-1 opacity, but the
+  next one added might.
 
-- **No `og:image`.** The fallback chain needs an image in the SEO panel (Brand logo, or Default social share image). Until one is set, shares on WhatsApp and Facebook carry no preview image.
-- **Homepage has no `<h1>`.** Raised in audit 1, still unfixed.
-- **Collection meta descriptions are empty**, because the fallback reads `collection.description` and the collections have none.
-- **CHAM mask review markup.** 16 reviews, all timestamped inside one 3.5-hour window on 2026-10-24, publishing `aggregateRating` 4.88 to Google. See `seo-reports/audit-2.md`.
+Verified at a true 390x844 in Playwright (gate on, 74 of 75 hidden off screen, zero
+hidden on screen) and measured per animation frame in real Chrome on live with the
+preview cookie cleared:
+
+    ms     op1   op2   op3   op4
+    1      0     0     0     0
+    107    .48   0     0     0
+    224    .80   .54   0     0
+    340    .95   .83   .54   0
+    457    1     .97   .83   .60
+    807    1     1     1     1
+
+**Neither Playwright nor the in-app browser pane advances frames here.** rAF never ticks
+in them, so IntersectionObserver callbacks are never delivered and no scroll-driven
+motion can be measured there - but Playwright is the only one that gives a true mobile
+viewport. Take the fold check in Playwright and the timing in real Chrome.
 
 ## Verifying against the live site
 
