@@ -1254,6 +1254,12 @@ assign price_formatted = current_variant.price | money
             return;
           }
           btn.removeAttribute('data-loading');
+          // Confirm the add on the button itself. The drawer also opens, but on a
+          // slow connection it can lag, and the tick is the thing that says the
+          // tap worked. Cleared again so the button is reusable.
+          btn.setAttribute('data-success', 'true');
+          if (btn._tickTimer) clearTimeout(btn._tickTimer);
+          btn._tickTimer = setTimeout(function () { btn.removeAttribute('data-success'); }, 1200);
           document.dispatchEvent(new CustomEvent('cart:refresh'));
           document.dispatchEvent(new CustomEvent('cart:open'));
         })

@@ -103,13 +103,21 @@
       var el = document.querySelector('.header__cart-count');
       if (!el || el.dataset.bumpWired) return;
       el.dataset.bumpWired = '1';
+      // The attribute is rendered with no value (the count is the text node), so
+      // the first change hands the observer an oldValue of "" and parseInt gives
+      // NaN, which the guard below treats as "not an increase". That silently ate
+      // the very first add of every session. Seed it before observing.
+      if (!el.getAttribute('data-cart-count')) {
+        el.setAttribute('data-cart-count', (el.textContent || '0').trim() || '0');
+      }
       new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++) {
           var prev = parseInt(muts[i].oldValue, 10);
           var next = parseInt(el.getAttribute('data-cart-count'), 10);
+          if (isNaN(prev)) prev = 0;
           // Only a genuine increase. A re-render rewrites the same number and a
           // removal writes a smaller one; neither should pop.
-          if (isNaN(prev) || isNaN(next) || next <= prev) continue;
+          if (isNaN(next) || next <= prev) continue;
           el.classList.remove('is-bumped');
           void el.offsetWidth; // forced reflow so two adds in a row restart it
           el.classList.add('is-bumped');
