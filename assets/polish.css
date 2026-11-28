@@ -835,3 +835,25 @@ html .main-product__buy-now[data-loading]::after {
   html .main-product__atc[data-loading]::after,
   html .main-product__buy-now[data-loading]::after { content: none; }
 }
+
+
+/* --------------------------------------------------------------------------
+   27. Bag count bump
+   Secondary action: the button you pressed stays calm, the destination
+   acknowledges the arrival. Animating where the item landed is what tells
+   people the tap worked, and a single numeral is the one place a little
+   overshoot is safe, since there is no word to distort.
+   setCount() in layout/theme.liquid adds .is-bumped only when the count rises.
+   -------------------------------------------------------------------------- */
+html .header__cart-count.is-bumped {
+  animation: edit-bag-bump 220ms var(--e-emph, cubic-bezier(.2, 0, 0, 1));
+  transform-origin: 50% 50%;
+}
+@keyframes edit-bag-bump {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html .header__cart-count.is-bumped { animation: none; }
+}
