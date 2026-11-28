@@ -228,23 +228,50 @@ p:empty {
 }
 
 /* ===== Reveal animation ===== */
-.reveal {
+/* ===== Reveal on scroll =====
+ * These rules used to target `.reveal`, which nothing in this theme carries, so
+ * reveal.js observed 75-81 elements, set `.in` on each, and nothing happened.
+ * They now target `[data-reveal]`, which is what the sections actually mark.
+ *
+ * Three things make this safe to have on every page:
+ *
+ * 1. The hidden state is gated on `html.reveal-ready`, a class reveal.js adds
+ *    only AFTER marking everything already on screen as `.in`. Nothing above
+ *    the fold is ever hidden, so there is no LCP cost, and a page whose JS
+ *    never runs or fails hides nothing at all.
+ * 2. The transition lives on the `.in` rule, not on the base. The initial hide
+ *    has to be instant - if it transitioned, content below the fold would
+ *    visibly fade out before fading back in.
+ * 3. It moves with `translate`, not `transform`. `translate` is an independent
+ *    property, so a section setting its own `transform` on one of these
+ *    elements is not clobbered. Where `translate` is unsupported the element
+ *    simply fades without travelling.
+ *
+ * The travel is 16px over 560ms, the fade 440ms, both decelerating. Sections
+ * stagger their own children through `data-reveal-delay` (0-500ms in steps of
+ * 100), which reveal.js applies before adding `.in`.
+ */
+html.reveal-ready [data-reveal]:not(.in) {
   opacity: 0;
-  transform: translateY(24px);
-  transition:
-    opacity 1.1s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  translate: 0 16px;
 }
 
-.reveal.in {
+html.reveal-ready [data-reveal].in {
   opacity: 1;
-  transform: none;
+  translate: 0 0;
+  transition:
+    opacity 440ms var(--e-out),
+    translate 560ms var(--e-out);
 }
 
+/* reveal.js already short-circuits under reduced motion and never adds the
+   gate class, so nothing is hidden. Restated here in case the class is ever
+   set another way. */
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  html.reveal-ready [data-reveal]:not(.in),
+  html.reveal-ready [data-reveal].in {
     opacity: 1;
-    transform: none;
+    translate: 0 0;
     transition: none;
   }
 }
