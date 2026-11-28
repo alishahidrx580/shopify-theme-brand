@@ -555,3 +555,64 @@ directly above it and the WhatsApp button above both.
 
 Not checked: stacking on a real scroll (IntersectionObserver did not fire in the hidden
 browser pane, so the sticky bar never showed in testing); real phones; dark mode.
+
+### Cart drawer motion pass — deployed 2026-11-28 (`7a13915`)
+
+`assets/polish.css` section 29 and one repair in `snippets/cart-drawer.liquid`
+(pulled from live and diffed against local right before the push: the only
+difference was this change).
+
+The drawer's own `{% stylesheet %}` block animated everything with `0.5s ease`
+/ `0.3s ease`. `ease` is near symmetric, so the panel accelerated and
+decelerated by the same amount and read as heavy; 500ms is also a long wait on
+the mid-range Android that is most of this store's traffic.
+
+- Staging: the overlay reaches full opacity in 140ms, before the panel lands.
+- Slow in / slow out: the panel decelerates in on `--e-emph` over 300ms and
+  leaves on `--e-in` over 220ms.
+- Follow through: progress bar, body and footer trail the panel by 80/110/150ms
+  and travel 16px further.
+- Snappy timing: drawer hovers 300ms to 150ms; the quantity stepper and the
+  checkout button get a 90ms press (scale .88 / .985).
+- Secondary action: `.cart-progress__fill` starts 60ms after the quantity
+  changes and decelerates into its new width.
+
+Written in `polish.css`, not the snippet: Shopify bundles `{% stylesheet %}`
+blocks into `assets/styles.css`, whose order against `polish.css` is not
+guaranteed, so every selector is prefixed with `html` to win on specificity
+either way. The open-state rule outranks section 25's `data-cart-adding` dim on
+the footer, so that dim is restated at higher specificity to survive.
+
+**No per-item entry animation, on purpose.** `paint()` in `layout/theme.liquid`
+ends with `rerender()`, which replaces the whole panel's `innerHTML` on every
++/- click, so a per-item animation would restage the list on every tap.
+Transitions driven off the `aria-hidden` state cannot misfire that way: a node
+inserted while the drawer is already open is created in its final state, and
+transitions never run on an element's initial style.
+
+Verified on live with the preview cookie cleared (no cookie, no preview bar, no
+link carrying the parameter), sampled per animation frame in Chrome at 1536px:
+
+    opening  t=0   panel off-screen, overlay 0
+             t=90  overlay 0.36
+             t=150 overlay 0.83, content still parked at +16px
+             t=350 panel landed
+             t=417 content home
+    closing  t=239 panel gone, content faded by t=189
+
+Not checked: a real phone, dark mode, and `prefers-reduced-motion` (the block
+is there but was not exercised — the browser tools here cannot emulate it).
+
+Noticed while measuring, not fixed: the drawer's right edge sits 15px further
+left when closed than when open, because `close()` restores `body` overflow and
+the desktop scrollbar comes back. Pre-existing, invisible on phones, and
+unrelated to this change.
+
+Separately, `snippets/cart-drawer.liquid` held a literal NUL byte at line 1124.
+`content: "\2022\00a0"` had been read as C escapes somewhere upstream and
+written to disk as U+0082, `"2"`, NUL, `"a0"`, so every bundle component line
+rendered a control character and a stray `2` in place of its bullet — and the
+NUL made the whole snippet read as **binary to grep**, which is why its CSS
+never appeared in searches of this repo. Rewritten without escapes. If another
+file ever stops matching `grep`, check for a NUL before assuming the pattern is
+wrong.
