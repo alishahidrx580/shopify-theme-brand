@@ -1153,3 +1153,131 @@ html .main-product__accordion-icon {
     transform: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   31. What a phone actually feels
+
+   Sections 26-30 are hover and press timing. A phone fires no hover, so
+   almost none of it reaches a phone - and section 30's own note explains that
+   the only motion a phone could have had, the scroll reveals, had never run.
+   This section is the three things on a phone that still sit still.
+
+   Checked first, and NOT built because they already exist: the product page's
+   sticky bar already slides (translateY(100%) -> .is-visible), and
+   sections/home-hero.liquid has a full continuous-zoom system with its own
+   mobile kill switch. home-hero is not used on the homepage at all - the top
+   of the page is home-promo-grid - so that system animates nothing today.
+   ========================================================================== */
+
+/* --- The promo grid: the homepage's real hero --- */
+/* home_promo_grid is the first 705px of the homepage, which on a phone is the
+   whole first screen. It is four scroll-snap slides with no transition on the
+   slide, no transition on the image and no auto-advance: measured live, 3.2s
+   of observation produced not one changed style. It is the single biggest
+   reason the site reads as static.
+
+   The image inside each slide now settles as the slide reaches the middle of
+   the rail: 1.10 at the edges, 1.00 centred. So the slide being looked at is
+   the one at rest and its neighbours lean in, which is felt on every swipe and
+   costs nothing at all while the finger is still.
+
+   Driven by a scroll-progress timeline, not script: `view(inline)` tracks the
+   image's progress through its nearest inline scrollport, which is the rail.
+   No listener, no IntersectionObserver, and it runs on the compositor.
+
+   Scoped to phones because the rail only scrolls there. Wider up, the section
+   lays out as a grid that does not overflow, so the nearest scrollport becomes
+   the document, whose inline axis never scrolls - and the image would sit at
+   1.10 for ever. `scale` rather than `transform` so the section's own styles
+   are never clobbered. Browsers without `animation-timeline` get the static
+   image they get today. */
+@media (max-width: 749px) {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* The timeline is declared on the slide, not resolved from the image.
+         `view(inline)` on the image resolved to .pgrid__media, because that
+         box is `overflow: hidden` and overflow other than visible makes an
+         element a scroll container whether or not a user can scroll it - so
+         progress never changed and the scale sat at 1 forever. .pgrid__slide
+         is not a scroll container, so its own nearest scrollport is the rail,
+         and a named view timeline on it is visible to its descendants. */
+      html .pgrid__slide {
+        view-timeline-name: --edit-slide;
+        view-timeline-axis: inline;
+      }
+
+      html .pgrid__media img {
+        /* Longhands, not the `animation` shorthand. The shorthand resets
+           animation-duration to 0s and animation-timeline to auto, and a
+           scroll-progress animation needs duration `auto` - with 0s it has no
+           active interval and the scale stays at 1 at every scroll position,
+           which is exactly what the first build of this did. */
+        animation-name: edit-rail-settle;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --edit-slide;
+      }
+    }
+  }
+}
+
+@keyframes edit-rail-settle {
+  0%   { scale: 1.1; }
+  50%  { scale: 1; }
+  100% { scale: 1.1; }
+}
+
+/* --- The header gets out of the way --- */
+/* The travel is set here; sections/header.liquid decides when, and only on a
+   phone. Hiding accelerates away on --e-in, returning decelerates in on
+   --e-out over a shorter 200ms, because coming back is an answer to the user's
+   gesture and anything slower feels like lag. The colour and blur transitions
+   that were already on .header are restated in both, since `transition` is one
+   property and naming only transform would drop them. */
+@media (max-width: 1023px) {
+  html .header {
+    transition: transform 200ms var(--e-out),
+                background-color 500ms var(--e-out),
+                backdrop-filter 500ms var(--e-out),
+                border-color 500ms var(--e-out);
+  }
+
+  html .header[data-hidden="true"] {
+    transform: translateY(-100%);
+    transition: transform 240ms var(--e-in),
+                background-color 500ms var(--e-out),
+                backdrop-filter 500ms var(--e-out),
+                border-color 500ms var(--e-out);
+  }
+}
+
+/* --- The sticky add-to-cart bar --- */
+/* It already slid, at `transform 0.35s ease` - symmetric, so it left exactly
+   as slowly as it arrived. Now it is placed on --e-emph and taken away faster
+   on --e-in, the same asymmetry as the cart drawer in section 29. */
+html .main-product__sticky-bar {
+  transition: transform 220ms var(--e-in);
+}
+
+html .main-product__sticky-bar.is-visible {
+  transition: transform 320ms var(--e-emph);
+}
+
+/* --- Reduced motion --- */
+/* The rail settle is already behind `prefers-reduced-motion: no-preference`.
+   The header stops travelling and simply stays put: it is only ever hidden by
+   a scroll, so leaving it visible loses nothing. */
+@media (prefers-reduced-motion: reduce) {
+  html .header,
+  html .header[data-hidden="true"] {
+    transform: none;
+    transition: background-color 500ms var(--e-out),
+                border-color 500ms var(--e-out);
+  }
+
+  html .main-product__sticky-bar,
+  html .main-product__sticky-bar.is-visible {
+    transition: none;
+  }
+}

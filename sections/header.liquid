@@ -419,12 +419,52 @@
   (function () {
     const header = document.querySelector('[data-header]');
     if (header) {
+      // The header is position:fixed, so on a phone it costs ~56px of a ~844px
+      // screen on every single scroll. It now gets out of the way on the way
+      // down and comes back the moment the finger goes up, which is both more
+      // room to read in and a direct answer to the gesture.
+      //
+      // Phones only: on a desktop the header is beside the content rather than
+      // on top of it, and the product page's sticky bar docks to top:0 there,
+      // so a moving header would collide with it.
+      let lastY = window.scrollY;
+      let queued = false;
+
       const update = () => {
-        const scrolled = window.scrollY > 24;
-        header.setAttribute('data-scrolled', scrolled ? 'true' : 'false');
+        queued = false;
+        const y = window.scrollY;
+        header.setAttribute('data-scrolled', y > 24 ? 'true' : 'false');
+
+        const onPhone = window.matchMedia('(max-width: 1023px)').matches;
+        const menu = document.querySelector('[data-mobile-menu]');
+        // Never hide it while the menu or the cart drawer is open: the control
+        // that closes them lives in the header.
+        const blocked = (menu && !menu.hidden)
+          || document.documentElement.hasAttribute('data-drawer-open');
+
+        if (!onPhone || blocked || y <= 24) {
+          header.removeAttribute('data-hidden');
+          lastY = y;
+          return;
+        }
+
+        const dy = y - lastY;
+        // Below the jitter floor, leave lastY alone so slow drags still
+        // accumulate into a decision instead of being discarded frame by frame.
+        if (Math.abs(dy) < 6) return;
+        if (dy > 0 && y > 160) header.setAttribute('data-hidden', 'true');
+        else if (dy < 0) header.removeAttribute('data-hidden');
+        lastY = y;
       };
+
       update();
-      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('scroll', () => {
+        // Coalesced to one run per frame: this handler now reads scrollY and
+        // matchMedia, which is more than the attribute flip it used to be.
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      }, { passive: true });
     }
 
     const openBtn = document.querySelector('[data-mobile-menu-open]');
