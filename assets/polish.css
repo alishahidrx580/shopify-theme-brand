@@ -1281,3 +1281,75 @@ html .main-product__sticky-bar.is-visible {
     transition: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   32. The product gallery on a phone
+
+   Two changes, one of which is a removal.
+   ========================================================================== */
+
+/* --- The progress bar stops chasing the finger --- */
+/* updateProgress() in sections/main-product.liquid runs on every `scroll`
+   event on the track and sets `transform: translateX(...)` from scrollLeft, so
+   the bar's position is already continuous and already correct on every event.
+   The section stylesheet then put `transition: transform 0.2s ease, width 0.2s
+   ease` on it, so each of those events started a fresh 200ms transition from
+   wherever the bar had got to - the bar never arrived, it chased, permanently
+   about 200ms behind the thumb. Taking the transition off is what makes it
+   track the swipe exactly.
+
+   The width is set inline to 100/slides % on every call, the same value every
+   time, so it had nothing to transition either. It only changes on resize,
+   where an instant change is correct. */
+html .main-product__gallery-progress-fill {
+  transition: none;
+}
+
+/* --- The image settles as its tile reaches the middle --- */
+/* Same idea as the promo grid in section 31: 1.06 at the edges, 1.00 centred,
+   so the photo being looked at is the one at rest. Smaller than the promo
+   grid's 1.10 on purpose - this is a product photo people examine, and a
+   heavier zoom crops it.
+
+   The timeline is named on .main-product__tile. A `view(inline)` lookup from
+   the image would resolve to the tile anyway, because the tile is
+   `overflow: hidden` and that makes it a scroll container - and a view timeline
+   measures the declaring element inside ITS nearest scrollport, which is the
+   track, so declaring it on the tile is both correct and unaffected by the
+   tile's own overflow.
+
+   Phones only: at 1024px and up .main-product__gallery-track becomes a
+   two-column grid that does not scroll horizontally, so progress would never
+   advance and every image would sit at 1.06 for ever. The progress bar is
+   display:none there too. */
+@media (max-width: 1023px) {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      html .main-product__tile {
+        view-timeline-name: --edit-tile;
+        view-timeline-axis: inline;
+      }
+
+      html .main-product__tile-img {
+        /* Longhands: the `animation` shorthand resets animation-duration to 0s
+           and animation-timeline to auto, and a scroll-progress animation needs
+           duration `auto` or it has no active interval at all. */
+        animation-name: edit-tile-settle;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: --edit-tile;
+      }
+    }
+  }
+}
+
+@keyframes edit-tile-settle {
+  0%   { scale: 1.06; }
+  50%  { scale: 1; }
+  100% { scale: 1.06; }
+}
+
+/* Reduced motion: the settle is already behind `no-preference`. The progress
+   bar keeps its instant tracking, which is not motion in the WCAG sense - it
+   is a position readout. */
