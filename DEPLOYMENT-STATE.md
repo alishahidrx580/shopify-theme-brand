@@ -183,10 +183,24 @@ preview cookie cleared:
     457    1     .97   .83   .60
     807    1     1     1     1
 
-**Neither Playwright nor the in-app browser pane advances frames here.** rAF never ticks
-in them, so IntersectionObserver callbacks are never delivered and no scroll-driven
-motion can be measured there - but Playwright is the only one that gives a true mobile
-viewport. Take the fold check in Playwright and the timing in real Chrome.
+**Playwright produces frames here only intermittently**, which is worth knowing before
+trusting any measurement taken in it. Counted directly: a tight rAF loop managed 19
+ticks in 300ms right after a navigation, then stopped. Later in the same session,
+`requestAnimationFrame` raced against a 250ms timeout alternated between `raf` and
+`timeout` on consecutive calls.
+
+Everything frame-driven is therefore unreliable there, and fails in a way that looks like
+a broken feature rather than a broken tool: IntersectionObserver callbacks are not
+delivered, scroll-progress animations hold a stale value, and an rAF-coalesced scroll
+handler stalls with its `queued` flag stuck true, so it never runs again. All three were
+mistaken for bugs in this theme at least once.
+
+Playwright is still the only one of the two that gives a true mobile viewport - the Chrome
+window is maximised and refuses `resize_window`. So: take viewport-dependent static
+checks in Playwright, re-navigating before each one, and take every timing measurement in
+real Chrome. Where a feature is gated to a mobile media query and cannot run in real
+Chrome, verify it on preview at 390x844 and rely on the pull-and-diff showing live is
+byte-identical.
 
 ## Verifying against the live site
 
@@ -698,3 +712,88 @@ Not checked: a real phone, dark mode, `prefers-reduced-motion`.
 Left alone on purpose: the `1.2s ease` image zooms on cards (a deliberate slow pan), the
 hero crossfade (`--hero-fade-ms`, 800ms), and the marquee. And the scroll reveals, which
 do not run at all - see "Still outstanding on the live site" above.
+
+### Mobile motion: rail settle, header retreat, sticky bar timing — deployed 2026-11-29 (`305fd1b`)
+
+`assets/polish.css` section 31 and `sections/header.liquid`. Pulled from live and diffed
+against the previous commit before the push: zero drift.
+
+Sections 26-30 are hover and press timing, and **a phone fires no hover**, so almost none
+of that work reaches one. This is the motion a phone actually gets.
+
+**Two of the three planned items already existed**, and the audit changed what was built:
+
+- `sections/home-hero.liquid` holds a complete continuous-zoom (Ken Burns) system with
+  Liquid settings and its own mobile kill switch - and **`home-hero` is not used on the
+  homepage**. The top of the homepage is `home_promo_grid`. That system animates nothing
+  today. The planned "hero drift" went to the section that is actually the hero.
+- The product page's sticky bar already slid, at `transform 0.35s ease` - symmetric, so
+  it left as slowly as it arrived. That became a retime. It does fire correctly: measured
+  `is-visible` and `--sticky-atc-h: 73px` once `[data-atc]` passes the top of the
+  viewport. (Its observer watches `[data-atc]`, the Add to cart button - not the site
+  header, despite the variable being named `header`.)
+
+**1. The promo grid is the homepage's real hero.** The first 705px - the whole first
+screen on a phone - was four scroll-snap slides with no transition on the slide, none on
+the image and no auto-advance: 3.2s of live observation produced not one changed style.
+The image in each slide now settles as its slide reaches the middle of the rail, 1.10 at
+the edges and 1.00 centred, so the slide being looked at is the one at rest.
+
+Driven by a scroll-progress timeline: no listener, no IntersectionObserver, runs on the
+compositor. **Two traps, each of which silently pinned the scale at 1:**
+
+- Use the longhands, not the `animation` shorthand. The shorthand resets
+  `animation-duration` to `0s` and `animation-timeline` to `auto`, and a scroll-progress
+  animation needs duration `auto`.
+- Declare a **named** view timeline on `.pgrid__slide`; `view(inline)` on the image
+  resolves to `.pgrid__media`, because that box is `overflow: hidden` and **any overflow
+  other than `visible` makes an element a scroll container** whether or not a user can
+  scroll it. That box never scrolls, so progress never changed.
+
+Phones only. Wider up the section lays out as a grid that does not overflow, so the
+nearest scrollport becomes the document, whose inline axis never scrolls - and the image
+would sit at 1.10 permanently. Uses `scale`, not `transform`, so the section's own styles
+are untouched; sits behind `@supports` and `prefers-reduced-motion`.
+
+    scrollLeft   img1    img2    img3    img4
+    0            1.005   1.092   1.100   1.100
+    348          1.100   1.005   1.092   1.100
+    696          1.100   1.100   1.005   1.092
+    1009         1.100   1.100   1.092   1.005
+
+**2. The header retreats on phones.** It is `position: fixed`, so it cost ~56px of an
+~844px screen on every scroll. It now leaves on the way down and returns the moment the
+finger goes up. Extends the existing `data-scrolled` handler rather than adding a second
+scroll listener, and coalesces it to one run per frame now that it reads `scrollY` and
+`matchMedia`. Hiding accelerates away on `--e-in` over 240ms; returning decelerates in
+over 200ms, because coming back answers a gesture and anything slower reads as lag.
+
+Phones only: on a desktop the header sits beside the content, and the product page's
+sticky bar docks to `top: 0` there, so a moving header would collide with it. **It never
+hides while the mobile menu or the cart drawer is open** - the control that closes them
+lives in the header.
+
+    scrollY    data-hidden   translateY       guard
+    0          -             0                menu open, scrolled down:   shown
+    120        -             0                drawer open, scrolled down: shown
+    700        true          -65              both closed, down again:    hidden
+    1400       true          -65
+    1250 up    -             0
+
+**3. The sticky bar** is placed on `--e-emph` over 320ms and taken away on `--e-in` over
+220ms, the same asymmetry as the cart drawer in section 29:
+
+    in    73 -> 70.5 -> 34.8 -> 16.9 -> 8 -> 3.1 -> 0.7 -> 0
+    out    0 -> 4.1 -> 17.9 -> 35.9 -> 56.3 -> 72.8
+
+All three measured on **preview** at a true 390x844. On **live**, the rail settle was
+confirmed directly (at `scrollLeft 696` the third image read 1.005 against 1.100 for its
+neighbours, matching preview) in the one sample where Playwright produced a frame; the
+header and sticky bar are gated to mobile media queries, so they cannot run in real
+Chrome at 1536px, and the evidence for them on live is the pull-and-diff showing the
+deployed files are byte-identical to the ones measured on preview. See the frames note
+above before taking any measurement in Playwright.
+
+Not checked: a real phone, dark mode, `prefers-reduced-motion`, iOS Safari (which has no
+scroll-progress timelines, so the rail settle is simply absent there - the `@supports`
+guard means it degrades to today's static image).
