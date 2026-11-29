@@ -797,3 +797,55 @@ above before taking any measurement in Playwright.
 Not checked: a real phone, dark mode, `prefers-reduced-motion`, iOS Safari (which has no
 scroll-progress timelines, so the rail settle is simply absent there - the `@supports`
 guard means it degrades to today's static image).
+
+### Product gallery on phones — deployed 2026-11-29 (`a4830dc`)
+
+`assets/polish.css` section 32. Pulled from live and diffed against the previous commit
+before the push: zero drift.
+
+**The progress bar was fighting its own script.** `updateProgress()` in
+`sections/main-product.liquid` runs on every `scroll` event on the track and sets
+`transform: translateX(...)` straight from `scrollLeft`, so the bar's position was
+already continuous and already right on every event. The section stylesheet then put
+`transition: transform 0.2s ease, width 0.2s ease` on it, so **each of those events
+started a fresh 200ms transition** from wherever the bar had got to. It never arrived, it
+chased - permanently about 200ms behind the thumb. `transition: none` is the fix. The
+width is set inline to the same `100/slides %` on every call, so it had nothing to
+transition either, and on resize an instant change is correct.
+
+Worth remembering as a pattern: a transition on a property that a scroll handler already
+updates continuously does not smooth anything, it adds lag.
+
+**The image settles as its tile reaches the middle of the track** - 1.06 at the edges,
+1.00 centred. Deliberately smaller than the promo grid's 1.10 in section 31: this is a
+product photo people examine, and a heavier zoom crops it.
+
+Same two traps as section 31, both of which silently pin the scale at its start value and
+look like the feature simply not working:
+
+- Longhands, not the `animation` shorthand (it resets `animation-duration` to `0s` and
+  `animation-timeline` to `auto`; a scroll-progress animation needs duration `auto`).
+- The timeline named on `.main-product__tile`, not `view(inline)` on the image. The tile
+  is `overflow: hidden`, which makes it a scroll container - but a view timeline measures
+  the **declaring** element inside **its** nearest scrollport, which is the track. So the
+  tile is the right place to declare it, and its own overflow is irrelevant.
+
+Phones only: at 1024px and up the track becomes a two-column grid that does not scroll
+horizontally, so progress would never advance and every image would sit at 1.06
+permanently. The progress bar is `display: none` there anyway.
+
+Measured at a true 390x844 with snapping disabled for the duration and restored after
+(mandatory snap will not let `scrollTo` park between tiles). On live, preview cookie
+cleared, every sampled frame landed:
+
+    scrollLeft   img1    img2    fill
+    0            1.000   1.060   0%
+    164          1.030   1.030   50.1%
+    327          1.060   1.000   100%
+
+On preview the full curve was linear and symmetric about the crossover: 1.012/1.048 at
+19.8%, 1.024/1.036 at 40.1%, 1.036/1.024 at 59.9%, 1.048/1.012 at 80.2%.
+
+Not checked: a real phone, dark mode, `prefers-reduced-motion`. iOS Safari has no
+scroll-progress timelines, so the settle is absent there and the `@supports` guard leaves
+today's static image - but the progress-bar fix applies everywhere.
