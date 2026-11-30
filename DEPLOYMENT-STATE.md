@@ -206,7 +206,18 @@ byte-identical.
 
 Two traps, both hit during this work:
 
-1. **The preview cookie outlives the URL.** A `preview_theme_id` cookie keeps serving an unpublished theme with no preview bar on the page. It surfaced only when a Buy Now redirect carried `?preview_theme_id=` into the checkout URL. Clear it by loading `https://theeditpk.com/?preview_theme_id=` with an empty value, then confirm `document.cookie` holds no `preview_theme`, no `.shopify-preview-bar` exists, and no link on the page carries the parameter.
+1. **The preview cookie outlives the URL, and you cannot see it from JavaScript.** A `preview_theme_id` cookie keeps serving an unpublished theme with no preview bar on the page. Clear it by loading `https://theeditpk.com/?preview_theme_id=` with an empty value.
+
+   **Check which theme answered, do not infer it.** The cookie is `httpOnly`, so `document.cookie` cannot see it and a check for `preview_theme` there returns clean on a preview page - as does looking for `.shopify-preview-bar` or for links carrying the parameter. All three were reported clean while the preview theme was serving every request. The reliable signal is in the response:
+
+   ```js
+   const r = await fetch('/pages/contact?x=' + Date.now(), { cache: 'no-store' });
+   r.headers.get('server-timing').match(/theme;desc="(\d+)"/)[1];   // 160960577764 = live
+   ```
+
+   Read that on every live verification. On 2026-11-30 an email change was measured as "not applied on live" three times in a row - through a query-string cache-buster, through `cache: 'reload'`, and against `cf-cache-status: DYNAMIC` proving it was not a cache - before the header showed theme `190120624356` had been answering all along. The deploy had been correct the whole time.
+
+   `cf-cache-status: DYNAMIC` means Cloudflare did not cache it, which is useful but says nothing about which theme rendered it.
 2. **MSYS `sed` and `grep` lie about CR on these files.** `grep -c '$'` reported every line of `sections/brand-strip.liquid` as CRLF when the file is pure LF, and `sed -n '95p' | od -c` showed no CR either. Line endings are mixed across the theme: `brand-strip.liquid` and `home-featured-products.liquid` are LF, `polish.css` and `home-promo-grid.liquid` are CRLF. Read bytes with python before editing, and preserve each file's own endings.
 
 Line endings cut both ways, so there is no blanket rule. **Stage, then check `git diff --cached --numstat` before every commit**: a few dozen lines means the diff is real, several hundred means churn. If it churns, re-stage the other way.
@@ -849,3 +860,43 @@ On preview the full curve was linear and symmetric about the crossover: 1.012/1.
 Not checked: a real phone, dark mode, `prefers-reduced-motion`. iOS Safari has no
 scroll-progress timelines, so the settle is absent there and the `@supports` guard leaves
 today's static image - but the progress-bar fix applies everywhere.
+
+### Contact email → hello@theeditpk.com — deployed 2026-11-30 (`a487153`, `e6d03a0`)
+
+Three files, one line each.
+
+| file | what it is |
+|---|---|
+| `config/settings_schema.json` | `brand_email` default. **This one renders**: there is no `brand_email` in `config/settings_data.json` (checked against live), so the default applies, and `snippets/schema-organization.liquid` publishes it as the Organization `contactPoint.email` in JSON-LD. This is the address Google sees. |
+| `templates/page.contact.json` | the Care block on the Contact page - the only one a customer reads. |
+| `sections/contact-form.liquid` | the `info_block` schema default, previously `hi@example.com`. Only used when a new block is added in the editor. |
+
+**Not changed:** `email_placeholder` in `locales/en.default.json`, which is `your@email.com`. That is the newsletter input's placeholder - it tells the customer what to type. There is also no `mailto:` anywhere in the theme, so the Contact page address is plain text rather than a tappable link.
+
+**The pull-and-diff caught a real divergence.** `templates/page.contact.json` came back 9 added / 1 removed against live where 1/1 was expected. The extra lines were ours: live has no `b3` info_block, and this repo still carried one holding "DHA PHASE 3 Y block, Lahore". It had been removed on live through the theme editor and the repo never caught up. Pushing our copy would have quietly republished a street address. The file was synced to live and the email reapplied on top, bringing the diff back to the single intended line. Whether that address belongs on the Contact page is the owner's call; it was not re-added.
+
+Verified on live (`server-timing` header confirming theme `160960577764`, not the preview theme): new address present, old address gone, street address absent.
+
+## Sending customer email as hello@theeditpk.com — NOT configured, and not safe to switch yet
+
+The theme change above only fixes what is **displayed**. Using the address to *send* is an admin and DNS job, and the DNS says switching today would make deliverability worse, not better. Checked 2026-11-30 against 8.8.8.8:
+
+```
+MX      smtp.secureserver.net, mailstore1.secureserver.net   (GoDaddy hosts the mailbox)
+SPF     v=spf1 include:secureserver.net -all                 (ONLY GoDaddy; -all = hard fail)
+DMARC   v=DMARC1; p=quarantine; adkim=r; aspf=r              (unauthenticated mail → spam)
+kl._domainkey.theeditpk.com        does not exist            (Klaviyo not authenticated)
+kl2._domainkey.theeditpk.com       does not exist
+shopify1._domainkey.theeditpk.com  does not exist            (Shopify not authenticated)
+shopify2._domainkey.theeditpk.com  does not exist
+```
+
+Set `hello@theeditpk.com` as the sender in Shopify or Klaviyo right now and those emails fail SPF, carry no DKIM, and meet `p=quarantine` - so they go to the spam folder. That is worse than the current Gmail sender, which at least authenticates as itself.
+
+What has to happen first, all of it outside this repo:
+
+1. **The mailbox must exist.** MX points at GoDaddy, so `hello@theeditpk.com` needs to be a real mailbox or alias in that account, or customer replies bounce.
+2. **Shopify**: Settings → Notifications → Sender email → enter the address; Shopify then lists DNS records to add at GoDaddy and will not authenticate until they resolve.
+3. **Klaviyo**: set up a dedicated sending domain (Settings → Domains), which issues its own CNAMEs including `kl._domainkey` and a bounce/return-path host. This is also the fix for the flagged Gmail sender on the abandoned-checkout flow.
+4. **SPF stays one record.** A domain may publish only one SPF TXT record; adding a second breaks both. Merge rather than append, e.g. `v=spf1 include:secureserver.net include:shops.shopify.com -all`. Klaviyo normally needs no SPF change because it signs its own return-path subdomain.
+5. Leave DMARC at `p=quarantine` through the rollout - it is only a problem while SPF and DKIM are missing.
