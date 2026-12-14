@@ -30,13 +30,14 @@
         "promo_bHKLQe": {
           "type": "promo",
           "settings": {
-            "image": "shopify://shop_images/cham_1111_espresso_banner_1200x800_21bc7d64-a85c-4388-89f1-162adc763ffa.png",
+            "image": "shopify://shop_images/Cham-1212-Web-1200x800.png",
             "tag": "",
             "tag_position": "bottom",
             "title": "CHAM Sale — 30% Off",
             "text": "CHAM Brightening Face Cream & Face Mask. Limited time",
             "cta": "Shop now",
             "link": "/collections/cham",
+            "show_price": false,
             "caption_bg": "#fcf1d0",
             "caption_fg": "#061832"
           }
@@ -51,6 +52,7 @@
             "text": "Dermatologist-developed, fragrance-free. For every skin type.",
             "cta": "Shop now",
             "link": "/collections/cerave",
+            "show_price": false,
             "caption_bg": "#061832",
             "caption_fg": "#ffffff"
           }
@@ -65,6 +67,7 @@
             "text": "K-beauty capsules — collagen, niacinamide and vitamin C.",
             "cta": "Shop now",
             "link": "/collections/medicube",
+            "show_price": false,
             "caption_bg": "#fcf1d0",
             "caption_fg": "#061832"
           }
@@ -209,6 +212,50 @@
         "products_to_show": 6,
         "view_all_label": "View All New In",
         "view_all_url": "/collections/new-arrivals"
+      }
+    },
+    "trust-strip": {
+      "type": "home-pillars",
+      "blocks": {
+        "t1": {
+          "type": "pillar",
+          "settings": {
+            "image": "shopify://shop_images/Woman_s_hand_holding_product_202607151618.jpg",
+            "number": "01",
+            "title": "Pharmacy Brands, Imported",
+            "body": "<p>Our pharmacy brands are purchased in person from licensed UAE pharmacies. Not from local distributors. From the shelf, sealed, shipped to Pakistan.</p>"
+          }
+        },
+        "t2": {
+          "type": "pillar",
+          "settings": {
+            "image": "shopify://shop_images/Lait_hydratant_Cerave.jpg",
+            "number": "02",
+            "title": "Sealed on Arrival",
+            "body": "<p>Original manufacturer packaging with seals intact. We send you a photo of the batch code before dispatch. Fake or damaged? Full refund.</p>"
+          }
+        },
+        "t3": {
+          "type": "pillar",
+          "settings": {
+            "image": "shopify://shop_images/Mask_box_with_roses_ice_202606121910.jpg",
+            "number": "03",
+            "title": "Official CHAM Partner",
+            "body": "<p>CHAM, designed in France, is sold in Pakistan through The Edit, alongside pharmacy brands like ACM, CeraVe, La Roche-Posay, ISDIN and Dermalogica.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "show_rule": false,
+        "heading_lead": "",
+        "heading_emphasis": "",
+        "image_aspect": "4 / 5"
       }
     },
     "brand-logos": {
@@ -558,50 +605,6 @@
         "products_to_show": 6,
         "view_all_label": "View All SPF & Sun →",
         "view_all_url": "shopify://collections/spf"
-      }
-    },
-    "trust-strip": {
-      "type": "home-pillars",
-      "blocks": {
-        "t1": {
-          "type": "pillar",
-          "settings": {
-            "image": "shopify://shop_images/Woman_s_hand_holding_product_202607151618.jpg",
-            "number": "01",
-            "title": "Pharmacy Brands, Imported",
-            "body": "<p>Our pharmacy brands are purchased in person from licensed UAE pharmacies. Not from local distributors. From the shelf, sealed, shipped to Pakistan.</p>"
-          }
-        },
-        "t2": {
-          "type": "pillar",
-          "settings": {
-            "image": "shopify://shop_images/Lait_hydratant_Cerave.jpg",
-            "number": "02",
-            "title": "Sealed on Arrival",
-            "body": "<p>Original manufacturer packaging with seals intact. We send you a photo of the batch code before dispatch. Fake or damaged? Full refund.</p>"
-          }
-        },
-        "t3": {
-          "type": "pillar",
-          "settings": {
-            "image": "shopify://shop_images/Mask_box_with_roses_ice_202606121910.jpg",
-            "number": "03",
-            "title": "Official CHAM Partner",
-            "body": "<p>CHAM, designed in France, is sold in Pakistan through The Edit, alongside pharmacy brands like ACM, CeraVe, La Roche-Posay, ISDIN and Dermalogica.</p>"
-          }
-        }
-      },
-      "block_order": [
-        "t1",
-        "t2",
-        "t3"
-      ],
-      "settings": {
-        "eyebrow": "",
-        "show_rule": false,
-        "heading_lead": "",
-        "heading_emphasis": "",
-        "image_aspect": "4 / 5"
       }
     },
     "178747941860776144": {
