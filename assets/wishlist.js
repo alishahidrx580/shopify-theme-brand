@@ -26,7 +26,7 @@
   /* ---------------- money ----------------
      Mirrors the Liquid in main-product.liquid / the product card: when there is
      a real compare-at price we show the price as-is, otherwise the theme shows
-     a 10% "member" price.
+     a 12% "member" price.
 
      The prefix is "PKR" to match the store's money format. It used to be "Rs.",
      which is shared by the Indian, Pakistani, Sri Lankan and Nepali rupee;
@@ -42,7 +42,7 @@
   function displayPrice(price, compareAt) {
     if (typeof price !== 'number') return '';
     if (typeof compareAt === 'number' && compareAt > price) return formatMoney(price);
-    return formatMoney(Math.round(price * 0.9));
+    return formatMoney(Math.round(price * 0.88));
   }
 
   /* ---------------- store ---------------- */
