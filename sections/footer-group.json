@@ -29,9 +29,10 @@
       "type": "whatsapp-float",
       "settings": {
         "enabled": true,
-        "phone": "923268399421",
+        "phone": "923402127625",
         "custom_url": "",
         "prefilled_message": "Hi! I'd like to know more about the edit skincare.",
+        "product_message": "Hi! I'd like to order the [product].",
         "tooltip": "Chat with us on WhatsApp",
         "color_style": "gold",
         "show_badge": true,
