@@ -107,6 +107,19 @@ assign price_formatted = current_variant.price | money
 -%}
 
 {%- assign cham_lp = false -%}{%- if product.vendor == 'CHAM' -%}{%- assign cham_lp = true -%}{%- endif -%}
+{%- comment -%}
+  Which brands get the assurance block under Buy now (free delivery, COD,
+  returns, fake-or-damaged). CHAM keeps its same-day dispatch countdown and
+  2-5 day estimate. The imported pharmacy brands get a 7-14 business day
+  estimate and no countdown, because they are not dispatched the same day.
+  Vendor is matched lower-cased and loosely: the catalogue spells the brand
+  'La Roche-Posay', 'La Roche Posay' and 'LA ROCHE-POSAY'.
+{%- endcomment -%}
+{%- assign vendor_key = product.vendor | downcase -%}
+{%- assign assure_pharma = false -%}
+{%- if vendor_key contains 'cerave' or vendor_key contains 'roche' -%}{%- assign assure_pharma = true -%}{%- endif -%}
+{%- assign show_assure = false -%}
+{%- if cham_lp or assure_pharma -%}{%- assign show_assure = true -%}{%- endif -%}
 <section class="main-product full-width{% if cham_lp %} main-product--lp{% endif %}" data-product-section data-product-handle="{{ product.handle }}" style="--gallery-ratio: {{ gallery_ratio }}; --gallery-col-width: {{ image_container_width }}fr;">
   <div class="main-product__inner cham-container">
     <div class="main-product__grid">
@@ -486,9 +499,9 @@ assign price_formatted = current_variant.price | money
           </button>
         </form>
 
-        {%- if product.vendor == 'CHAM' -%}
+        {%- if show_assure -%}
 <div class="cham-assure" role="note" aria-label="Delivery, returns and payment">
-  {%- if settings.cart_dispatch_enable -%}
+  {%- if settings.cart_dispatch_enable and cham_lp -%}
   <p class="cham-assure__eta cham-assure__eta--dispatch" data-pdp-dispatch data-cutoff="{{ settings.cart_dispatch_cutoff | default: 18 }}" data-days="{{ settings.cart_dispatch_days | default: '1,2,3,4,5,6' }}" hidden></p>
   <script>
     /* Same-day dispatch line. Same rule and settings as the cart drawer timer
@@ -519,7 +532,11 @@ assign price_formatted = current_variant.price | money
     })();
   </script>
   {%- endif -%}
+  {%- if assure_pharma -%}
+  <p class="cham-assure__eta" data-eta-biz="7,14">Estimated delivery time: <strong data-eta-b>7-14 business days</strong></p>
+  {%- else -%}
   <p class="cham-assure__eta" data-cham-eta>Estimated delivery time: <strong data-eta-o>2-5 days</strong></p>
+  {%- endif -%}
   <ul class="cham-assure__grid">
     <li>
       <svg class="cham-assure__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
@@ -531,7 +548,7 @@ assign price_formatted = current_variant.price | money
     </li>
     <li>
       <svg class="cham-assure__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
-      <span><strong>7-day returns</strong><small>Sealed packs, plus skin reaction guarantee</small></span>
+      <span><strong>7-day returns</strong><small>{% if assure_pharma %}Sealed, unopened packs{% else %}Sealed packs, plus skin reaction guarantee{% endif %}</small></span>
     </li>
     <li>
       <svg class="cham-assure__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
@@ -558,7 +575,7 @@ assign price_formatted = current_variant.price | money
   {{ lp_description }}
 </div>
 {%- endif -%}
-{%- if product.vendor == 'CHAM' -%}
+{%- if show_assure -%}
 <style>
   .cham-assure{margin:14px 0 4px;display:grid;gap:10px}
   .cham-assure__eta{margin:0;padding:9px 14px;border-radius:999px;font-size:13px;line-height:1.4;text-align:center;background:color-mix(in srgb,currentColor 7%,transparent)}
@@ -573,13 +590,22 @@ assign price_formatted = current_variant.price | money
 </style>
 <script>
   (function () {
-    var el = document.querySelector('[data-cham-eta] strong');
-    if (!el) return;
     var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     function ord(n) { var r = n % 100; if (r > 10 && r < 14) return n + 'th'; var d = n % 10; return n + (d === 1 ? 'st' : d === 2 ? 'nd' : d === 3 ? 'rd' : 'th'); }
     function fmt(dt) { return ord(dt.getDate()) + ' ' + months[dt.getMonth()]; }
-        function rng(x, y) { var s = new Date(); s.setDate(s.getDate() + x); var e = new Date(); e.setDate(e.getDate() + y); return fmt(s) + ' - ' + fmt(e); } var l = document.querySelector('[data-eta-l]'); var o = document.querySelector('[data-eta-o]'); if (l) l.textContent = rng(1, 2); if (o) o.textContent = rng(2, 5); var a = new Date();
-        var b = new Date(); b.setDate(b.getDate() + 5);
+    function rng(x, y) { var s = new Date(); s.setDate(s.getDate() + x); var e = new Date(); e.setDate(e.getDate() + y); return fmt(s) + ' - ' + fmt(e); }
+    /* CHAM: calendar days from today. */
+    var o = document.querySelector('[data-eta-o]'); if (o) o.textContent = rng(2, 5);
+    var l = document.querySelector('[data-eta-l]'); if (l) l.textContent = rng(1, 2);
+    /* Imported pharmacy brands: business days, Saturday and Sunday skipped. */
+    var biz = document.querySelector('[data-eta-biz]');
+    if (biz) {
+      var parts = (biz.getAttribute('data-eta-biz') || '7,14').split(',');
+      var lo = parseInt(parts[0], 10) || 7, hi = parseInt(parts[1], 10) || 14;
+      function addBiz(n) { var d = new Date(), k = 0; while (k < n) { d.setDate(d.getDate() + 1); var w = d.getDay(); if (w !== 0 && w !== 6) k++; } return d; }
+      var t = biz.querySelector('strong');
+      if (t) t.textContent = fmt(addBiz(lo)) + ' - ' + fmt(addBiz(hi));
+    }
     
   })();
 </script>

@@ -2,10 +2,23 @@
   assign eyebrow = section.settings.eyebrow
   assign heading = section.settings.heading
   assign disclaimer_text = section.settings.disclaimer_text
+
+  # The imported pharmacy brands carry the same promises in the assurance grid
+  # under Buy now (sections/main-product.liquid), so the badge card here would
+  # only repeat them. The disclaimer below is about those brands, so it stays.
+  # Vendor is matched lower-cased and loosely: the catalogue spells the brand
+  # 'La Roche-Posay', 'La Roche Posay' and 'LA ROCHE-POSAY'.
+  assign vendor_key = product.vendor | downcase
+  assign hide_badges = false
+  if vendor_key contains 'cerave' or vendor_key contains 'roche'
+    assign hide_badges = true
+  endif
 -%}
 
-<section class="product-trust-info full-width">
+<section class="product-trust-info full-width{% if hide_badges %} product-trust-info--lean{% endif %}">
   <div class="product-trust-info__inner cham-container">
+
+    {%- unless hide_badges -%}
 
     {%- if eyebrow != blank or heading != blank -%}
       <div class="product-trust-info__head" data-reveal>
@@ -38,6 +51,8 @@
         </div>
       {%- endfor -%}
     </div>
+
+    {%- endunless -%}
 
     {%- if disclaimer_text != blank -%}
       <div class="product-trust-info__disclaimer">
@@ -152,6 +167,12 @@
     font-size: 0.8125rem;
     line-height: 1.35;
     color: var(--muted-foreground);
+  }
+
+  /* Pharmacy-brand pages keep only the disclaimer, so the section does not
+     need the full badge-card padding. */
+  .product-trust-info--lean {
+    padding-block: clamp(1.75rem, 3vw, 2.75rem);
   }
 
   .product-trust-info__disclaimer {
