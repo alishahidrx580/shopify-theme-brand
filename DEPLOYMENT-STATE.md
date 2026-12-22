@@ -1092,3 +1092,46 @@ the inline pill still present on single-size pages (CeraVe Hydrating Cleanser
 473ml, ISDIN K-Ox, CHAM Brightening Face Mask). Pull-and-diff after the push
 came back byte-identical on both files. Checked at 375x812 before the deploy:
 cards stack full width and the price column stacks under the strikethrough.
+
+### The other six size families wired up — 2026-12-22, store data only
+
+No theme change. `custom.other_sizes` was filled in the Shopify admin on
+twelve products, so the size cards shipped in `8709d18` now render on
+fifteen product pages instead of three.
+
+| Family | Sizes linked |
+|---|---|
+| CeraVe Moisturizing Lotion | 236ml, 473ml |
+| CeraVe Hydrating Facial Cleanser | 236ml, 473ml |
+| CeraVe Foaming Facial Cleanser | 236ml, 473ml |
+| La Roche-Posay Cicaplast Baume B5 | 40ml, 100ml |
+| Dermalogica Special Cleansing Gel | 237ml ("8oz"), 500ml |
+| Dermalogica Active Moist | 50ml, 100ml |
+
+**Two things in the previous entry were wrong and are corrected here.**
+
+First, the definition already existed. "Other Sizes" (`custom.other_sizes`,
+type `list.product_reference`) is a normal product metafield definition — it
+is simply unpinned, and both the product page's metafield panel and the
+definitions list render only the pinned ones, so reading either misses it.
+The store is at its 50-pin limit, which is why it is unpinned. Nothing was
+created and no store setting was changed.
+
+Second, the two Dermalogica products were not missing a volume. Both have
+`custom.volume` set (500ml and 50ml); the titles are what omit the size, not
+the metafield. No volume needed filling.
+
+Because unpinned definitions have no field on the product page, the values
+were set through the bulk editor instead:
+`/bulk?resource_name=Product&edit=metafields.custom.other_sizes&ids[]=…`,
+which exposes any definition as a column whether or not it is pinned. Twelve
+rows, one sibling each, saved in a single operation.
+
+**CeraVe AM Lotion SPF30 / SPF50 was deliberately left alone.** Both are
+52ml, so the cards would read "52ml" twice — that pair differs by SPF, not
+by size, and the picker has no wording for it.
+
+Verified live on all twelve pages: two cards each, the open size marked
+active, the other linking to its sibling, no self-links, and prices matching
+each page's own price at the 12% storewide discount. The CeraVe Moisturizing
+Cream trio still renders its three cards unchanged.
