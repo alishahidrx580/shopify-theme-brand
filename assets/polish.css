@@ -397,7 +397,7 @@ html .cvr__label{
 }
 
 :root[data-theme="dark"] .product-card__compare{
-  color: rgba(11, 31, 58, .55);
+    color: rgba(13, 31, 64, .55);
 }
 
 /* ---------------------------------------------------------------
