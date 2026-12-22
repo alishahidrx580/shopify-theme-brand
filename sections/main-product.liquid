@@ -533,14 +533,14 @@ assign price_formatted = current_variant.price | money
   </script>
   {%- endif -%}
   {%- if assure_pharma -%}
-  <p class="cham-assure__eta" data-eta-biz="7,14">Estimated delivery time: <strong data-eta-b>7-14 business days</strong></p>
+  <p class="cham-assure__eta">Estimated delivery time: <strong>7-14 business days</strong></p>
   {%- else -%}
   <p class="cham-assure__eta" data-cham-eta>Estimated delivery time: <strong data-eta-o>2-5 days</strong></p>
   {%- endif -%}
   <ul class="cham-assure__grid">
     <li>
       <svg class="cham-assure__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
-      <span><strong>Free delivery</strong><small>Included in the price</small></span>
+      <span><strong>Free delivery</strong><small>All over Pakistan</small></span>
     </li>
     <li>
       <svg class="cham-assure__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
@@ -597,15 +597,9 @@ assign price_formatted = current_variant.price | money
     /* CHAM: calendar days from today. */
     var o = document.querySelector('[data-eta-o]'); if (o) o.textContent = rng(2, 5);
     var l = document.querySelector('[data-eta-l]'); if (l) l.textContent = rng(1, 2);
-    /* Imported pharmacy brands: business days, Saturday and Sunday skipped. */
-    var biz = document.querySelector('[data-eta-biz]');
-    if (biz) {
-      var parts = (biz.getAttribute('data-eta-biz') || '7,14').split(',');
-      var lo = parseInt(parts[0], 10) || 7, hi = parseInt(parts[1], 10) || 14;
-      function addBiz(n) { var d = new Date(), k = 0; while (k < n) { d.setDate(d.getDate() + 1); var w = d.getDay(); if (w !== 0 && w !== 6) k++; } return d; }
-      var t = biz.querySelector('strong');
-      if (t) t.textContent = fmt(addBiz(lo)) + ' - ' + fmt(addBiz(hi));
-    }
+    /* The imported pharmacy brands state a plain 7-14 business day window
+       instead of dates: the arrival date depends on the import batch, so a
+       computed range would be a promise we cannot keep. */
     
   })();
 </script>
