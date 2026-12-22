@@ -965,3 +965,35 @@ live (both files byte-identical), then the rendered live pages with
 **`templates/product.json` was left alone.** It carries an uncommitted
 one-line change from an earlier live pull (badge subtitle `14-21` →
 `7-14 Business Days`) that is not part of this work.
+
+### Extended to every vendor the same day (`b280e78`), pushed live
+
+The three-brand gate is gone. All 132 products show the grid, and the
+three-badge card is hidden wherever the grid appears — which is everywhere
+except CHAM, whose template does not render that section anyway.
+
+Each promise was checked against the whole catalogue before opening it up.
+The cheapest variant in the store is PKR 2,299 (CHAM), and the cheapest per
+vendor runs CeraVe 3,499 up to ISDIN 14,599 — every one of them above the
+PKR 1,000 `free_shipping_threshold`, so "free delivery all over Pakistan"
+holds for all of them. Cash on delivery, the 7-day window and the
+fake-or-damaged refund are store-wide policy already.
+
+The flag is renamed `assure_import`, which is what actually divides the two
+cases: CHAM is held in stock here (countdown, 2-5 days, skin reaction
+guarantee), everything else arrives with an import batch (no countdown,
+7-14 business days, sealed unopened packs).
+
+Verified one product per vendor on a dev theme, then the live pages with
+`server-timing` confirming theme `160960577764`: ACM, Aveeno, Avene, COSRX,
+Dermalogica, ISDIN, Medicube, CeraVe and La Roche-Posay all show the grid
+with `7-14 business days`, "All over Pakistan", "Sealed, unopened packs",
+zero badges and the disclaimer intact. CHAM keeps its countdown, `2-5 days`
+and the skin reaction guarantee.
+
+**The trust section is now disclaimer-only on every page.** Its `eyebrow`
+and `heading` settings ("The Edit Promise", "Shop With Confidence") and its
+three badge blocks are still configured in `templates/product.json` but no
+longer render. They are left in place deliberately: deleting them would
+destroy the copy, and the badges come back the moment `hide_badges` is
+flipped.
