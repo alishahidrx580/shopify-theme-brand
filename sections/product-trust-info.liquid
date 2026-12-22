@@ -2,6 +2,13 @@
   assign eyebrow = section.settings.eyebrow
   assign heading = section.settings.heading
   assign disclaimer_text = section.settings.disclaimer_text
+  assign notes_heading = section.settings.notes_heading
+  assign note_1_title = section.settings.note_1_title
+  assign note_1_body = section.settings.note_1_body
+  assign note_2_title = section.settings.note_2_title
+  assign note_2_body = section.settings.note_2_body
+  assign note_3_title = section.settings.note_3_title
+  assign note_3_body = section.settings.note_3_body
 
   # Every product now carries these promises in the assurance grid under Buy
   # now (sections/main-product.liquid), where a customer reads them before
@@ -12,6 +19,18 @@
   assign hide_badges = true
   if product.vendor == 'CHAM'
     assign hide_badges = false
+  endif
+
+  # The notes replace the single centred "Disclaimer" paragraph on every page
+  # that shows the assurance grid. They are section settings rather than
+  # blocks so that the defaults render without touching templates/product.json,
+  # which the theme editor rewrites. disclaimer_text is kept as the fallback
+  # for any page that has notes turned off.
+  assign has_notes = false
+  if hide_badges
+    if note_1_body != blank or note_2_body != blank or note_3_body != blank
+      assign has_notes = true
+    endif
   endif
 -%}
 
@@ -54,7 +73,33 @@
 
     {%- endunless -%}
 
-    {%- if disclaimer_text != blank -%}
+    {%- if has_notes -%}
+      <div class="product-trust-info__notes" data-reveal>
+        {%- if notes_heading != blank -%}
+          <p class="product-trust-info__notes-heading">{{ notes_heading }}</p>
+        {%- endif -%}
+        <div class="product-trust-info__notes-grid">
+          {%- if note_1_body != blank -%}
+            <div class="product-trust-info__note">
+              <p class="product-trust-info__note-title">{{ note_1_title }}</p>
+              <p class="product-trust-info__note-body">{{ note_1_body }}</p>
+            </div>
+          {%- endif -%}
+          {%- if note_2_body != blank -%}
+            <div class="product-trust-info__note">
+              <p class="product-trust-info__note-title">{{ note_2_title }}</p>
+              <p class="product-trust-info__note-body">{{ note_2_body }}</p>
+            </div>
+          {%- endif -%}
+          {%- if note_3_body != blank -%}
+            <div class="product-trust-info__note">
+              <p class="product-trust-info__note-title">{{ note_3_title }}</p>
+              <p class="product-trust-info__note-body">{{ note_3_body }}</p>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- elsif disclaimer_text != blank -%}
       <div class="product-trust-info__disclaimer">
         <span class="product-trust-info__disclaimer-label">Disclaimer</span>
         <p>{{ disclaimer_text }}</p>
@@ -169,10 +214,65 @@
     color: var(--muted-foreground);
   }
 
-  /* Pharmacy-brand pages keep only the disclaimer, so the section does not
-     need the full badge-card padding. */
+  /* Pages that show the assurance grid under Buy now carry only the notes
+     here, so the section does not need the full badge-card padding, and its
+     contents are read rather than scanned: left-aligned, not centred. */
   .product-trust-info--lean {
     padding-block: clamp(1.75rem, 3vw, 2.75rem);
+  }
+
+  .product-trust-info--lean .product-trust-info__inner {
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .product-trust-info__notes {
+    width: 100%;
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+
+  .product-trust-info__notes-heading {
+    margin: 0 0 1.25rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-foreground);
+    opacity: 0.7;
+  }
+
+  .product-trust-info__notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem 2.5rem;
+  }
+
+  .product-trust-info__note {
+    border-top: 1px solid var(--border);
+    padding-top: 0.875rem;
+  }
+
+  .product-trust-info__note-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--foreground);
+  }
+
+  .product-trust-info__note-body {
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--muted-foreground);
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-trust-info__notes-grid {
+      grid-template-columns: 1fr;
+      gap: 1.125rem;
+    }
   }
 
   .product-trust-info__disclaimer {
@@ -236,6 +336,56 @@
       "id": "heading",
       "label": "Heading",
       "default": "Shop With Confidence"
+    },
+    {
+      "type": "header",
+      "content": "Notes"
+    },
+    {
+      "type": "paragraph",
+      "content": "Shown on every product page that carries the assurance grid under Buy now. Clear all three bodies to fall back to the single Disclaimer paragraph below."
+    },
+    {
+      "type": "text",
+      "id": "notes_heading",
+      "label": "Notes heading",
+      "default": "What to expect"
+    },
+    {
+      "type": "text",
+      "id": "note_1_title",
+      "label": "Note 1 title",
+      "default": "Where it comes from"
+    },
+    {
+      "type": "textarea",
+      "id": "note_1_body",
+      "label": "Note 1 text",
+      "default": "Bought in person from licensed pharmacies in the UAE and imported to Pakistan by us, not through local distributors."
+    },
+    {
+      "type": "text",
+      "id": "note_2_title",
+      "label": "Note 2 title",
+      "default": "Check it yourself"
+    },
+    {
+      "type": "textarea",
+      "id": "note_2_body",
+      "label": "Note 2 text",
+      "default": "Every pack arrives sealed with its original barcode and batch code left on it. Scan the barcode or look the batch code up and see for yourself."
+    },
+    {
+      "type": "text",
+      "id": "note_3_title",
+      "label": "Note 3 title",
+      "default": "Packaging can differ"
+    },
+    {
+      "type": "textarea",
+      "id": "note_3_body",
+      "label": "Note 3 text",
+      "default": "Brands redesign their packs, so the box, batch code or shade name may not match the photos exactly. What is inside is the same."
     },
     {
       "type": "header",
