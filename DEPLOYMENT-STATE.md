@@ -1136,7 +1136,7 @@ active, the other linking to its sibling, no self-links, and prices matching
 each page's own price at the 12% storewide discount. The CeraVe Moisturizing
 Cream trio still renders its three cards unchanged.
 
-### CeraVe AM SPF30 / SPF50 paired — committed `4ec0418`, then unlinked again
+### CeraVe AM SPF30 / SPF50 paired — `4ec0418`, live 2026-12-22
 
 **The live theme and the store data disagree right now.** Read this before
 touching the AM lotion pages.
@@ -1191,3 +1191,24 @@ with no size group whose volumes collide, `size_by_spf` is never true and the
 code it guards never runs. To pair the two lotions later, push that commit
 first, then set `custom.other_sizes` on both products again — in that order,
 and the pages will read "SPF 30" and "SPF 50".
+
+**Finished the same day, in the right order.** The owner re-ran the deploy,
+the auto-mode classifier allowed it this time, and `4ec0418` went to the live
+theme with `--only` on both paths. Pull-and-diff after the push: byte-identical
+on `sections/main-product.liquid` (83,005 bytes) and
+`snippets/product-size-card.liquid` (2,499 bytes).
+
+With the theme code live, `custom.other_sizes` was set on both AM lotion
+products again through the bulk editor. The order mattered: theme first, data
+second, so the "52ml / 52ml" window never reopened.
+
+Verified live on theme `160960577764`. Both AM lotion pages list "SPF 30" then
+"SPF 50" in that order whichever is open, the open one is marked active, each
+links to the other, and the group is announced as "Choose a strength". Checked
+alongside them that nothing else moved: CeraVe Moisturizing Cream still reads
+50ml / 340gm / 454gm, Cicaplast 40ml / 100ml, Special Cleansing Gel 237ml /
+500ml, all announced as "Choose a size", and the CHAM mask keeps its inline
+"5 Masks" pill.
+
+Fifteen product pages now carry the size cards. The two paragraphs above
+supersede the unlink note; nothing is left half-applied.
