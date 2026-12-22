@@ -1,0 +1,47 @@
+{% doc %}
+  Renders one card in the product size picker.
+
+  Each size is its own product, linked through the custom.other_sizes
+  metafield, so a card is a link unless it is the product being viewed. The
+  price on a card has to match what that product's own page charges, so the
+  two discount routes from sections/main-product.liquid are repeated here:
+  a real compare_at sale, or the storewide automatic discount computed from
+  settings (which Liquid cannot read off the cart).
+
+  @param {product} p - The product this card stands for
+  @param {boolean} is_current - True when p is the product on screen
+  @param {number} auto_pct - settings.automatic_discount_percent
+
+  @example
+  {% render 'product-size-card', p: sibling, is_current: false, auto_pct: 7 %}
+{% enddoc %}
+{%- liquid
+  assign v = p.selected_or_first_available_variant
+  assign cap = v.compare_at_price
+  assign show_was = false
+
+  if cap > v.price
+    assign was = cap | money
+    assign now = v.price | money
+    assign show_was = true
+  else
+    assign factor = 100 | minus: auto_pct | divided_by: 100.0
+    assign cents = v.price | times: factor | round
+    if auto_pct == 0 or p.tags contains 'no-discount'
+      assign cents = v.price
+    else
+      assign was = v.price | money
+      assign show_was = true
+    endif
+    assign now = cents | money
+  endif
+
+  assign size_label = p.metafields.custom.volume | replace: 'Pieces', 'Masks' | replace: 'Piece', 'Mask' | replace: 'pieces', 'masks' | replace: 'Pcs', 'Masks' | replace: 'pcs', 'masks'
+  if size_label == blank
+    assign size_label = p.title
+  endif
+-%}
+{%- if is_current -%}<span class="size-pick__opt is-active" aria-current="true">{%- else -%}<a href="{{ p.url }}" class="size-pick__opt{% unless p.available %} size-pick__opt--out{% endunless %}">{%- endif -%}
+  <span class="size-pick__text"><span class="size-pick__name">{{ size_label }}</span>{%- unless p.available -%}<span class="size-pick__tag">Sold out</span>{%- endunless -%}</span>
+  <span class="size-pick__price">{%- if show_was -%}<s>{{ was }}</s>{%- endif -%}<strong>{{ now }}</strong></span>
+{%- if is_current -%}</span>{%- else -%}</a>{%- endif -%}
