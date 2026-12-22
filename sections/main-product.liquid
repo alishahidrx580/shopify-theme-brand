@@ -108,18 +108,19 @@ assign price_formatted = current_variant.price | money
 
 {%- assign cham_lp = false -%}{%- if product.vendor == 'CHAM' -%}{%- assign cham_lp = true -%}{%- endif -%}
 {%- comment -%}
-  Which brands get the assurance block under Buy now (free delivery, COD,
-  returns, fake-or-damaged). CHAM keeps its same-day dispatch countdown and
-  2-5 day estimate. The imported pharmacy brands get a 7-14 business day
-  estimate and no countdown, because they are not dispatched the same day.
-  Vendor is matched lower-cased and loosely: the catalogue spells the brand
-  'La Roche-Posay', 'La Roche Posay' and 'LA ROCHE-POSAY'.
+  Every product gets the assurance block under Buy now (free delivery, COD,
+  returns, fake-or-damaged). The cheapest variant in the catalogue is well
+  above the free shipping threshold, so "free delivery all over Pakistan"
+  holds for all of them.
+
+  Only the timing differs. CHAM is our partner brand, held in stock here, so
+  it keeps the same-day dispatch countdown and a 2-5 day estimate. Everything
+  else is imported and arrives with a batch, so it states a plain 7-14
+  business day window and no countdown.
 {%- endcomment -%}
-{%- assign vendor_key = product.vendor | downcase -%}
-{%- assign assure_pharma = false -%}
-{%- if vendor_key contains 'cerave' or vendor_key contains 'roche' -%}{%- assign assure_pharma = true -%}{%- endif -%}
-{%- assign show_assure = false -%}
-{%- if cham_lp or assure_pharma -%}{%- assign show_assure = true -%}{%- endif -%}
+{%- assign show_assure = true -%}
+{%- assign assure_import = false -%}
+{%- unless cham_lp -%}{%- assign assure_import = true -%}{%- endunless -%}
 <section class="main-product full-width{% if cham_lp %} main-product--lp{% endif %}" data-product-section data-product-handle="{{ product.handle }}" style="--gallery-ratio: {{ gallery_ratio }}; --gallery-col-width: {{ image_container_width }}fr;">
   <div class="main-product__inner cham-container">
     <div class="main-product__grid">
@@ -532,7 +533,7 @@ assign price_formatted = current_variant.price | money
     })();
   </script>
   {%- endif -%}
-  {%- if assure_pharma -%}
+  {%- if assure_import -%}
   <p class="cham-assure__eta">Estimated delivery time: <strong>7-14 business days</strong></p>
   {%- else -%}
   <p class="cham-assure__eta" data-cham-eta>Estimated delivery time: <strong data-eta-o>2-5 days</strong></p>
@@ -548,7 +549,7 @@ assign price_formatted = current_variant.price | money
     </li>
     <li>
       <svg class="cham-assure__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
-      <span><strong>7-day returns</strong><small>{% if assure_pharma %}Sealed, unopened packs{% else %}Sealed packs, plus skin reaction guarantee{% endif %}</small></span>
+      <span><strong>7-day returns</strong><small>{% if assure_import %}Sealed, unopened packs{% else %}Sealed packs, plus skin reaction guarantee{% endif %}</small></span>
     </li>
     <li>
       <svg class="cham-assure__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>

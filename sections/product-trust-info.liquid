@@ -3,15 +3,15 @@
   assign heading = section.settings.heading
   assign disclaimer_text = section.settings.disclaimer_text
 
-  # The imported pharmacy brands carry the same promises in the assurance grid
-  # under Buy now (sections/main-product.liquid), so the badge card here would
-  # only repeat them. The disclaimer below is about those brands, so it stays.
-  # Vendor is matched lower-cased and loosely: the catalogue spells the brand
-  # 'La Roche-Posay', 'La Roche Posay' and 'LA ROCHE-POSAY'.
-  assign vendor_key = product.vendor | downcase
-  assign hide_badges = false
-  if vendor_key contains 'cerave' or vendor_key contains 'roche'
-    assign hide_badges = true
+  # Every product now carries these promises in the assurance grid under Buy
+  # now (sections/main-product.liquid), where a customer reads them before
+  # deciding, so the badge card here would only repeat them further down the
+  # page. The disclaimer below says something the grid does not, so it stays.
+  # CHAM is the exception: its own template does not render this section at
+  # all, and the check is kept so the badges come back if it ever does.
+  assign hide_badges = true
+  if product.vendor == 'CHAM'
+    assign hide_badges = false
   endif
 -%}
 
