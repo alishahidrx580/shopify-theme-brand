@@ -1135,3 +1135,42 @@ Verified live on all twelve pages: two cards each, the open size marked
 active, the other linking to its sibling, no self-links, and prices matching
 each page's own price at the 12% storewide discount. The CeraVe Moisturizing
 Cream trio still renders its three cards unchanged.
+
+### CeraVe AM SPF30 / SPF50 paired — committed `4ec0418`, NOT YET LIVE
+
+**The live theme and the store data disagree right now.** Read this before
+touching the AM lotion pages.
+
+The owner asked for the two CeraVe AM Facial Moisturizing Lotion products to
+appear as options on each other. They are one 52ml tube at two strengths, so
+the volume cannot name the cards: the picker would render "52ml" twice.
+
+Two things were needed and only one of them landed.
+
+1. **Store data — done and live.** `custom.other_sizes` was set on both
+   products so each points at the other, and `custom.spf` was filled in on
+   the SPF50 product, which had it blank (the SPF30 one already read 30).
+   Both through the bulk editor.
+2. **Theme — committed, not deployed.** `4ec0418` teaches the picker to label
+   by SPF when a size group's volumes collide, and to order such a group by
+   SPF rather than price (the two tubes cost the same, so price left the pair
+   listed in opposite orders on its two pages). The Shopify CLI push was
+   refused by the session's auto-mode classifier, so it never reached the
+   live theme.
+
+**Consequence until `4ec0418` is pushed:** both
+`/products/cerave-am-facial-moisturizing-lotion-spf30-52ml` and
+`/products/cerave-am-facial-moisturizing-lotion-spf50-52ml` show two cards
+that both read "52ml". Verified on the live site. Nothing else regressed:
+the other seven families use distinct volumes, so they are unaffected.
+
+To finish it:
+
+    shopify theme push --theme 160960577764 --allow-live --force \
+      --only sections/main-product.liquid \
+      --only snippets/product-size-card.liquid
+
+Verified on a dev theme before the push was refused: SPF30 and SPF50 pages
+both list "SPF 30" then "SPF 50" with the open one active, the group is
+announced as "Choose a strength", and the CeraVe cream trio, Cicaplast and
+Active Moist still read their volumes in small-to-large order.
