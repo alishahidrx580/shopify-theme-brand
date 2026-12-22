@@ -1045,3 +1045,50 @@ push came back byte-identical. CHAM renders no trust section at all, so it
 is unaffected — and a dev-theme check confirmed neither CHAM product uses
 `templates/product.cham.json`, which means the badge path `hide_badges`
 guards is dormant.
+
+### Sibling sizes became priced cards (`8709d18`), pushed live 2026-12-22
+
+`sections/main-product.liquid` + new `snippets/product-size-card.liquid`,
+pushed with `--only` on both paths.
+
+Sizes on this store are not variants. Each size is a separate product,
+linked through the `custom.other_sizes` product-list metafield, so the size
+picker used to be a row of small pill links beside the price that said
+nothing about what another size costs. Now, when a product has at least one
+sibling, the pills come out of the price line and a card list renders under
+the price in the same visual language as the CHAM pack cards lower down the
+same template: a radio-style card per size with that size's own price and
+compare-at price. Sorted by price so the list reads small to large and keeps
+the same order whichever size is open; the product on screen is slotted into
+that order at its own price point. A sold-out sibling is dimmed and tagged.
+
+`snippets/product-size-card.liquid` repeats both discount routes from the
+section (a real `compare_at` sale, or the storewide automatic discount read
+from settings), because a sibling's card price has to match what that
+sibling's own page charges.
+
+Products with a single size are untouched: `size_count == 0` keeps the old
+inline volume pill, which is what the CHAM pack script reads through
+`.main-product__volume--current`. `.main-product__volume--link` is now dead
+CSS and was left in place.
+
+**This changes three pages today.** All 132 product pages were checked: only
+Cerave Moisturizing Cream 50ml / 340gm / 454gm has `custom.other_sizes`
+filled in. Seven more size families exist in the catalogue with the metafield
+empty, so each sits alone with no route to its other size: CeraVe Moisturizing
+Lotion (236/473ml), CeraVe Hydrating Facial Cleanser (236/473ml), CeraVe
+Foaming Facial Cleanser (236/473ml), La Roche-Posay Cicaplast Baume B5
+(40/100ml), Dermalogica Special Cleansing Gel (8oz + one unsized),
+Dermalogica Active Moist (100ml + one unsized), and CeraVe AM Lotion
+(SPF30/SPF50, a strength pair rather than a size pair). Filling the metafield
+in the Shopify admin is all those need — no further theme work. The two
+Dermalogica pairs also need `custom.volume` set on the unsized half.
+
+Verified live (`server-timing` theme `160960577764`, `cf-cache-status:
+DYNAMIC`): three cards on each of the three CeraVe cream pages, identical
+order and identical prices across all three (PKR 3,079 / 7,655 / 9,591, the
+12% storewide discount), no `main-product__volume--link` left anywhere, and
+the inline pill still present on single-size pages (CeraVe Hydrating Cleanser
+473ml, ISDIN K-Ox, CHAM Brightening Face Mask). Pull-and-diff after the push
+came back byte-identical on both files. Checked at 375x812 before the deploy:
+cards stack full width and the price column stacks under the strikethrough.
