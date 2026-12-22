@@ -594,7 +594,7 @@ html .shopify-policy__title{margin-top:calc(var(--header-height) + 1rem)}
     transition: border-color 0.2s, opacity 0.2s;
   }
   .pg-thumb.is-active {
-    border: 2px solid var(--primary, #111);
+      border: 2px solid var(--primary, #0d1f40);
     opacity: 1;
   }
   .pg-thumb img {
@@ -615,7 +615,7 @@ html .shopify-policy__title{margin-top:calc(var(--header-height) + 1rem)}
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--primary, #111);
+  background: var(--primary, #0d1f40);
     color: #fff;
     cursor: pointer;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
