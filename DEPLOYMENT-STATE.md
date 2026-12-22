@@ -915,7 +915,7 @@ the same promises in weaker words.
 |---|---|---|---|
 | assurance grid under Buy now | yes | yes | no |
 | ships-today countdown | yes | no | no |
-| delivery estimate | 2-5 calendar days | 7-14 business days, Sat and Sun skipped | none |
+| delivery estimate | 2-5 calendar days, rendered as dates | plain text, `7-14 business days` | none |
 | returns card | "Sealed packs, plus skin reaction guarantee" | "Sealed, unopened packs" | n/a |
 | three-badge trust card | n/a (section not on its template) | hidden | unchanged |
 | disclaimer paragraph | n/a | kept, with trimmed padding | unchanged |
@@ -931,8 +931,18 @@ ISDIN and Medicube.
 **A dead early return was removed.** The estimate script opened with
 `var el = document.querySelector('[data-cham-eta] strong'); if (!el) return;`
 and `el` was never used again. On the pharmacy brands that element does not
-exist, so the new business-day path would never have run. Each line is now
+exist, so a second estimate line would never have run. Each line is now
 looked up on its own.
+
+**Follow-up the same day (`597d10b`), also pushed live.** The pharmacy
+estimate first rendered a computed business-day date range and read
+`31st December - 11th January`. The owner rejected it: the arrival date
+depends on when the import batch lands, so dates promise something the shop
+cannot hold to. It is now plain text, `7-14 business days`, with no script
+behind it, and the business-day arithmetic is gone. The first grid card also
+changed from "Free delivery / Included in the price" to
+"Free delivery / All over Pakistan" — that line is shared markup, so it
+changed on the CHAM pages too, where it is equally true.
 
 **The grid is one column below 420px.** That is the pre-existing CHAM rule,
 so on a phone these pages show four stacked rows rather than a 2x2. Not
@@ -945,9 +955,8 @@ live (both files byte-identical), then the rendered live pages with
 `server-timing` confirming theme `160960577764` rather than a preview:
 
 - CeraVe 454gm and hyaluronic serum, La Roche-Posay Effaclar Mat: grid
-  present, no countdown, estimate rendered by JS as a real date range
-  (`31st December - 11th January` on 2026-12-22), zero trust badges,
-  disclaimer still there.
+  present, no countdown, estimate reading `7-14 business days`, zero trust
+  badges, disclaimer still there.
 - CHAM Brightening Face Mask: countdown, `2-5 days`, skin reaction guarantee
   — all unchanged.
 - COSRX Snail Mucin Essence (control, out of scope): no grid, all three
