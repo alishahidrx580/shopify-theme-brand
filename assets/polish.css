@@ -371,7 +371,7 @@ html .cvr__label{
    --------------------------------------------------------------- */
 
 :root[data-theme="dark"] .header.header.header{
-  background: #0b1f3a;
+  background: #0d1f40;
 }
 
 :root[data-theme="dark"] .header__inner,
@@ -393,7 +393,7 @@ html .cvr__label{
 :root[data-theme="dark"] .product-card__title,
 :root[data-theme="dark"] .product-card__price,
 :root[data-theme="dark"] .brand-strip__label{
-  color: #0b1f3a;
+  color: #0d1f40;
 }
 
 :root[data-theme="dark"] .product-card__compare{
