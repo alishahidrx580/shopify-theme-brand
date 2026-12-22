@@ -316,17 +316,49 @@ assign price_formatted = current_variant.price | money
 {%- endcomment -%}
 {%- assign sorted_sizes = other_sizes | sort: 'price' -%}
 {%- assign current_placed = false -%}
-<div class="size-pick" role="group" aria-label="Choose a size">
+{%- comment -%}
+  CeraVe's AM lotion comes in one 52ml tube at two strengths, so the volume
+  cannot name the cards there: both would read "52ml". When every member of
+  the group has a volume and two of them match, the cards fall back to the
+  SPF metafield and the group is announced as a strength rather than a size.
+{%- endcomment -%}
+{%- assign vol_list = product.metafields.custom.volume -%}
+{%- for sibling in sorted_sizes -%}
+  {%- if sibling == blank or sibling.handle == product.handle -%}{%- continue -%}{%- endif -%}
+  {%- assign vol_list = vol_list | append: '|' | append: sibling.metafields.custom.volume -%}
+{%- endfor -%}
+{%- assign vol_all = vol_list | split: '|' -%}
+{%- assign vol_uniq = vol_all | uniq -%}
+{%- assign total_sizes = size_count | plus: 1 -%}
+{%- assign size_by_spf = false -%}
+{%- if vol_all.size == total_sizes and vol_uniq.size < vol_all.size -%}
+  {%- assign size_by_spf = true -%}
+{%- endif -%}
+<div class="size-pick" role="group" aria-label="{% if size_by_spf %}Choose a strength{% else %}Choose a size{% endif %}">
   {%- for sibling in sorted_sizes -%}
     {%- if sibling == blank or sibling.handle == product.handle -%}{%- continue -%}{%- endif -%}
-    {%- if current_placed == false and current_variant.price <= sibling.price -%}
-      {%- render 'product-size-card', p: product, is_current: true, auto_pct: auto_discount_percent -%}
+    {%- comment -%}
+      Slot the open product in at its own price point. Two strengths of one
+      tube cost the same, so price cannot order those: compare the SPF
+      instead, or the two pages would list the pair in opposite orders.
+    {%- endcomment -%}
+    {%- assign place_now = false -%}
+    {%- if size_by_spf -%}
+      {%- assign cur_rank = product.metafields.custom.spf | times: 1 -%}
+      {%- assign sib_rank = sibling.metafields.custom.spf | times: 1 -%}
+    {%- else -%}
+      {%- assign cur_rank = current_variant.price -%}
+      {%- assign sib_rank = sibling.price -%}
+    {%- endif -%}
+    {%- if cur_rank <= sib_rank -%}{%- assign place_now = true -%}{%- endif -%}
+    {%- if current_placed == false and place_now -%}
+      {%- render 'product-size-card', p: product, is_current: true, auto_pct: auto_discount_percent, by_spf: size_by_spf -%}
       {%- assign current_placed = true -%}
     {%- endif -%}
-    {%- render 'product-size-card', p: sibling, is_current: false, auto_pct: auto_discount_percent -%}
+    {%- render 'product-size-card', p: sibling, is_current: false, auto_pct: auto_discount_percent, by_spf: size_by_spf -%}
   {%- endfor -%}
   {%- unless current_placed -%}
-    {%- render 'product-size-card', p: product, is_current: true, auto_pct: auto_discount_percent -%}
+    {%- render 'product-size-card', p: product, is_current: true, auto_pct: auto_discount_percent, by_spf: size_by_spf -%}
   {%- endunless -%}
 </div>
 <style>

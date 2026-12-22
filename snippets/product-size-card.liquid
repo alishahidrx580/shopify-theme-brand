@@ -11,6 +11,9 @@
   @param {product} p - The product this card stands for
   @param {boolean} is_current - True when p is the product on screen
   @param {number} auto_pct - settings.automatic_discount_percent
+  @param {boolean} [by_spf] - Name the card by SPF instead of volume, for a
+    group whose members share one volume (CeraVe AM lotion, 52ml at SPF30 and
+    SPF50). The caller decides this; it needs to see the whole group.
 
   @example
   {% render 'product-size-card', p: sibling, is_current: false, auto_pct: 7 %}
@@ -37,6 +40,9 @@
   endif
 
   assign size_label = p.metafields.custom.volume | replace: 'Pieces', 'Masks' | replace: 'Piece', 'Mask' | replace: 'pieces', 'masks' | replace: 'Pcs', 'Masks' | replace: 'pcs', 'masks'
+  if by_spf and p.metafields.custom.spf != blank
+    assign size_label = 'SPF ' | append: p.metafields.custom.spf
+  endif
   if size_label == blank
     assign size_label = p.title
   endif
