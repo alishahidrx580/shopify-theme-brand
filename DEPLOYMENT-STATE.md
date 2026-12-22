@@ -997,3 +997,51 @@ three badge blocks are still configured in `templates/product.json` but no
 longer render. They are left in place deliberately: deleting them would
 destroy the copy, and the badges come back the moment `hide_badges` is
 flipped.
+
+### The disclaimer band became three notes (`e3f96fb`), pushed live
+
+Follow-on from the section above. Once the badge card was hidden, the band
+was a 172px grey slab holding one centred 13px paragraph under the word
+DISCLAIMER, with no heading. It is now three left-aligned notes under
+"What to expect" — *Where it comes from*, *Check it yourself*, *Packaging
+can differ* — three columns on desktop, stacked under 750px.
+
+**The notes are section settings with defaults, not blocks.** Same reasoning
+as `brand_email`: the defaults render without anything being written to
+`templates/product.json`, which the theme editor rewrites and which has
+already drifted from this repo once. All six strings plus the heading are
+editable in the theme editor. Clearing all three bodies falls back to the
+old `disclaimer_text` paragraph, which is still in the schema and still in
+the template — it simply no longer renders anywhere, because every page that
+used it now shows the notes.
+
+**Two copy decisions worth keeping a record of.**
+
+The barcode note is the owner's idea, worded so it does not overclaim. A
+barcode proves nothing by itself — counterfeiters copy barcodes — so the
+note states what the shop actually does (leaves the original barcode and
+batch code on the pack instead of relabelling) and invites the customer to
+look either one up. The batch code is the one that returns a real
+manufacture date.
+
+The old closing sentence, "Every item is 100% genuine and sealed unless
+listed otherwise", was dropped. Every counterfeit seller writes that line
+too, so it persuades nobody. "Sealed" survives inside the note that can be
+checked.
+
+**The UAE scoping question was raised and answered.** The old text opened
+"Our pharmacy brands are bought from licensed pharmacies in the UAE", which
+was showing under COSRX and Medicube — Korean brands. The owner confirmed
+those are bought on the same UAE trips, so the line is accurate on every
+page and only needed rewording, not branching. The same UAE claim appears in
+`templates/index.json`, `sections/footer-group.json`, `sections/footer.liquid`,
+`sections/home-announcement-bar.liquid` and `locales/en.default.json`; those
+were left alone.
+
+Verified live (`server-timing` theme `160960577764`, `cf-cache-status:
+DYNAMIC`) on CeraVe, La Roche-Posay, COSRX, ISDIN and Avene: notes present
+with the right three titles, old disclaimer gone. Pull-and-diff after the
+push came back byte-identical. CHAM renders no trust section at all, so it
+is unaffected — and a dev-theme check confirmed neither CHAM product uses
+`templates/product.cham.json`, which means the badge path `hide_badges`
+guards is dormant.
