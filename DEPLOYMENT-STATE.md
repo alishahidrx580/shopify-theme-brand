@@ -900,3 +900,59 @@ What has to happen first, all of it outside this repo:
 3. **Klaviyo**: set up a dedicated sending domain (Settings → Domains), which issues its own CNAMEs including `kl._domainkey` and a bounce/return-path host. This is also the fix for the flagged Gmail sender on the abandoned-checkout flow.
 4. **SPF stays one record.** A domain may publish only one SPF TXT record; adding a second breaks both. Merge rather than append, e.g. `v=spf1 include:secureserver.net include:shops.shopify.com -all`. Klaviyo normally needs no SPF change because it signs its own return-path subdomain.
 5. Leave DMARC at `p=quarantine` through the rollout - it is only a problem while SPF and DKIM are missing.
+## Assurance grid on CeraVe and La Roche-Posay — deployed 2026-12-22 (`d05e963`)
+
+Two files, pushed with `--only` to the live theme #160960577764.
+
+The 2x2 grid under Buy now (free delivery, cash on delivery, 7-day returns,
+fake or damaged) lived in `sections/main-product.liquid` behind
+`product.vendor == 'CHAM'`. It now renders for the two imported pharmacy
+brands as well, and on those pages the three-badge "Shop With Confidence"
+card in `sections/product-trust-info.liquid` is skipped, because it repeated
+the same promises in weaker words.
+
+| what | CHAM | CeraVe / La Roche-Posay | every other vendor |
+|---|---|---|---|
+| assurance grid under Buy now | yes | yes | no |
+| ships-today countdown | yes | no | no |
+| delivery estimate | 2-5 calendar days | 7-14 business days, Sat and Sun skipped | none |
+| returns card | "Sealed packs, plus skin reaction guarantee" | "Sealed, unopened packs" | n/a |
+| three-badge trust card | n/a (section not on its template) | hidden | unchanged |
+| disclaimer paragraph | n/a | kept, with trimmed padding | unchanged |
+
+**Vendor matching is loose on purpose.** `product.vendor | downcase` then
+`contains 'cerave'` or `contains 'roche'`. The catalogue spells the brand
+`La Roche-Posay`, `La Roche Posay` and `LA ROCHE-POSAY` in different places,
+and an exact-string gate would silently miss products. The live vendor
+strings as of this deploy are `CeraVe` (16 products) and `La Roche-Posay`
+(23). The seven vendors left out are ACM, Aveeno, Avene, COSRX, Dermalogica,
+ISDIN and Medicube.
+
+**A dead early return was removed.** The estimate script opened with
+`var el = document.querySelector('[data-cham-eta] strong'); if (!el) return;`
+and `el` was never used again. On the pharmacy brands that element does not
+exist, so the new business-day path would never have run. Each line is now
+looked up on its own.
+
+**The grid is one column below 420px.** That is the pre-existing CHAM rule,
+so on a phone these pages show four stacked rows rather than a 2x2. Not
+changed here.
+
+### How it was verified
+
+`shopify theme dev` on a development theme first, then pull-and-diff against
+live (both files byte-identical), then the rendered live pages with
+`server-timing` confirming theme `160960577764` rather than a preview:
+
+- CeraVe 454gm and hyaluronic serum, La Roche-Posay Effaclar Mat: grid
+  present, no countdown, estimate rendered by JS as a real date range
+  (`31st December - 11th January` on 2026-12-22), zero trust badges,
+  disclaimer still there.
+- CHAM Brightening Face Mask: countdown, `2-5 days`, skin reaction guarantee
+  — all unchanged.
+- COSRX Snail Mucin Essence (control, out of scope): no grid, all three
+  badges, unchanged.
+
+**`templates/product.json` was left alone.** It carries an uncommitted
+one-line change from an earlier live pull (badge subtitle `14-21` →
+`7-14 Business Days`) that is not part of this work.
