@@ -23,7 +23,7 @@
             "cta": "SHOP NOW",
             "link": "/products/brightening-face-mask",
             "show_price": true,
-            "caption_bg": "#061832",
+            "caption_bg": "#0d1f40",
             "caption_fg": "#ffffff"
           }
         },
@@ -39,7 +39,7 @@
             "link": "/collections/cham",
             "show_price": false,
             "caption_bg": "#fcf1d0",
-            "caption_fg": "#061832"
+            "caption_fg": "#0d1f40"
           }
         },
         "promo_DdNFUz": {
@@ -53,7 +53,7 @@
             "cta": "Shop now",
             "link": "/collections/cerave",
             "show_price": false,
-            "caption_bg": "#061832",
+            "caption_bg": "#0d1f40",
             "caption_fg": "#ffffff"
           }
         },
@@ -69,7 +69,7 @@
             "link": "/collections/medicube",
             "show_price": false,
             "caption_bg": "#fcf1d0",
-            "caption_fg": "#061832"
+            "caption_fg": "#0d1f40"
           }
         }
       },
