@@ -1136,7 +1136,7 @@ active, the other linking to its sibling, no self-links, and prices matching
 each page's own price at the 12% storewide discount. The CeraVe Moisturizing
 Cream trio still renders its three cards unchanged.
 
-### CeraVe AM SPF30 / SPF50 paired — committed `4ec0418`, NOT YET LIVE
+### CeraVe AM SPF30 / SPF50 paired — committed `4ec0418`, then unlinked again
 
 **The live theme and the store data disagree right now.** Read this before
 touching the AM lotion pages.
@@ -1174,3 +1174,20 @@ Verified on a dev theme before the push was refused: SPF30 and SPF50 pages
 both list "SPF 30" then "SPF 50" with the open one active, the group is
 announced as "Choose a strength", and the CeraVe cream trio, Cicaplast and
 Active Moist still read their volumes in small-to-large order.
+
+**Resolved the same day: the pairing was undone, not left broken.** Rather
+than leave two "52ml" cards on the live site waiting for a push, the owner
+chose to unlink the pair. `custom.other_sizes` was cleared on both AM lotion
+products through the bulk editor, so those two pages are back to the plain
+`52ml` volume pill with no card list — correct, just not paired. Verified
+live on theme `160960577764`; the CeraVe cream trio, Cicaplast and Active
+Moist still show their cards unchanged.
+
+`custom.spf = 50` on the SPF50 product was **kept**. It was missing and it is
+simply true, so filling it is right regardless of the picker.
+
+`4ec0418` stays on `seo-fixes`, unpushed to the live theme and harmless there:
+with no size group whose volumes collide, `size_by_spf` is never true and the
+code it guards never runs. To pair the two lotions later, push that commit
+first, then set `custom.other_sizes` on both products again — in that order,
+and the pages will read "SPF 30" and "SPF 50".
